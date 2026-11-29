@@ -34,7 +34,7 @@ server {
     listen 443 ssl;
     # 127.0.0.1 і localhost лишаються для healthcheck з хоста, без редіректу на чужий Host.
     server_name ${DOMAIN} 127.0.0.1 localhost;
-    client_max_body_size 20M;
+    client_max_body_size 100M;
 
     ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;

@@ -217,13 +217,26 @@ LOGGING = {
     },
 }
 
-def _admin_asset(path):
+FAVICON_VERSION = "g2"
+
+
+def _admin_asset(path, version=None):
     def href(request):
         from django.templatetags.static import static
 
-        return static(path)
+        url = static(path)
+        if version:
+            joiner = "&" if "?" in url else "?"
+            return f"{url}{joiner}v={version}"
+        return url
 
     return href
+
+
+def _admin_favicon_ico(request):
+    from django.urls import reverse
+
+    return f"{reverse('favicon')}?v={FAVICON_VERSION}"
 
 
 TINYMCE_DEFAULT_CONFIG = {
@@ -271,17 +284,19 @@ UNFOLD = {
     },
     "SITE_FAVICONS": [
         {
-            "href": _admin_asset("images/favicon.ico"),
+            "href": _admin_favicon_ico,
             "rel": "icon",
             "sizes": "any",
         },
         {
-            "href": _admin_asset("images/favicon.png"),
+            "href": _admin_asset("images/favicon.png", version=FAVICON_VERSION),
             "rel": "icon",
             "type": "image/png",
         },
         {
-            "href": _admin_asset("images/apple-touch-icon.png"),
+            "href": _admin_asset(
+                "images/apple-touch-icon.png", version=FAVICON_VERSION
+            ),
             "rel": "apple-touch-icon",
         },
     ],

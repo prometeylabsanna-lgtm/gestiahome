@@ -13,7 +13,6 @@ from PIL import Image
 
 from src.catalog.models import Category, Product
 from src.content.models import AboutPage
-from src.core.admin_base import IMAGE_HELP
 from src.core.fields import WebPImageField
 from src.core.images import MAX_SIDE
 
@@ -82,7 +81,7 @@ class WebPAndAdminMediaTests(TestCase):
         self.assertContains(page, 'maxlength="300"')
         self.assertContains(page, "char_counter.js")
         self.assertContains(page, "char_counter.css")
-        self.assertContains(page, IMAGE_HELP)
+        self.assertContains(page, 'name="name_uk"')
         created = self.client.post(
             add_url,
             {"name_uk": "Згорани", "name_en": "", "slug": "", "sort": "0", "is_active": "on"},
@@ -155,6 +154,12 @@ class WebPAndAdminMediaTests(TestCase):
         category.refresh_from_db()
         self.assertEqual(category.slug, "kyiv")
         self.assertEqual(category.name_uk, "Нова")
+        change_category = self.client.get(url)
+        self.assertEqual(change_category.status_code, 200)
+        self.assertNotContains(change_category, 'name="media_kind"')
+        self.assertNotContains(change_category, 'name="image"')
+        self.assertNotContains(change_category, 'name="video"')
+        self.assertNotContains(change_category, 'name="poster"')
 
         product = Product.objects.create(
             category=category,
@@ -172,7 +177,7 @@ class WebPAndAdminMediaTests(TestCase):
         self.assertNotContains(change, 'name="slug"')
         for name in (
             "admin:catalog_category_changelist",
-            "admin:content_homeblock_changelist",
+            "admin:content_homecollection_changelist",
             "admin:content_sitesettings_changelist",
         ):
             page = self.client.get(reverse(name))

@@ -92,7 +92,6 @@ class SiteSettingsAdmin(SingletonAdmin):
         return apply_hints(formfield, db_field.name, SITE_HINTS)
 
 
-@admin.register(HomeBlock)
 class HomeBlockAdmin(GestiaModelAdmin):
     list_display = ("key", "title_uk", "sort")
     list_filter = ("key",)

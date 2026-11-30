@@ -116,8 +116,6 @@ class CatalogLanguageTabTests(TestCase):
             "stock_status": Product.Stock.IN_STOCK,
             "stock_qty": 1,
             "is_active": "on",
-            "card_crop": "cover",
-            "name_width": 127,
             "sort": 0,
             "_save": "1",
             "images-TOTAL_FORMS": "2",

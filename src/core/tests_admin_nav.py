@@ -140,6 +140,8 @@ class SidebarTreeTests(TestCase):
         self.assertNotContains(response, "homeheroblock")
         with self.assertRaises(NoReverseMatch):
             reverse("admin:content_homeheroblock_changelist")
+        with self.assertRaises(NoReverseMatch):
+            reverse("admin:content_homeblock_changelist")
         home_keys = {
             entry["key"]
             for entry in next(g["items"] for g in NAV_TREE if g["title"] == "Головна")

@@ -8,6 +8,7 @@ from django.urls import include, path
 from src.core.sitemaps import SITEMAPS
 from src.core.views import (
     chrome_css,
+    favicon_ico,
     healthz,
     llm_txt,
     llms_txt,
@@ -22,6 +23,7 @@ urlpatterns = [
     path("tinymce/", include("tinymce.urls")),
     path(settings.ADMIN_URL, admin.site.urls),
     path("healthz/", healthz, name="healthz"),
+    path("favicon.ico", favicon_ico, name="favicon"),
     path("theme.css", theme_css, name="theme_css"),
     path("chrome.css", chrome_css, name="chrome_css"),
     path("robots.txt", robots_txt, name="robots"),

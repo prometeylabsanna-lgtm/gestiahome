@@ -1,5 +1,8 @@
 from django.conf import settings
+from django.contrib.staticfiles.finders import find
 from django.http import (
+    FileResponse,
+    Http404,
     HttpResponse,
     HttpResponsePermanentRedirect,
     HttpResponseRedirect,
@@ -18,6 +21,51 @@ from src.core.middleware import language_enabled
 
 def healthz(request):
     return HttpResponse("ok")
+
+
+def _uploaded_favicon():
+    try:
+        from src.content.models import SiteSettings
+
+        favicon = getattr(SiteSettings.load(), "favicon", None)
+    except Exception:
+        return None
+    if favicon and getattr(favicon, "name", ""):
+        return favicon
+    return None
+
+
+def _favicon_content_type(name: str) -> str:
+    lower = (name or "").lower()
+    if lower.endswith(".png"):
+        return "image/png"
+    if lower.endswith(".svg"):
+        return "image/svg+xml"
+    if lower.endswith(".webp"):
+        return "image/webp"
+    if lower.endswith((".jpg", ".jpeg")):
+        return "image/jpeg"
+    return "image/x-icon"
+
+
+def favicon_ico(request):
+    uploaded = _uploaded_favicon()
+    if uploaded:
+        try:
+            response = FileResponse(
+                uploaded.open("rb"),
+                content_type=_favicon_content_type(uploaded.name),
+            )
+            response["Cache-Control"] = "no-cache, must-revalidate"
+            return response
+        except (FileNotFoundError, OSError, ValueError):
+            pass
+    path = find("images/favicon.ico")
+    if not path:
+        raise Http404
+    response = FileResponse(open(path, "rb"), content_type="image/x-icon")
+    response["Cache-Control"] = "no-cache, must-revalidate"
+    return response
 
 
 def page_not_found(request, exception):

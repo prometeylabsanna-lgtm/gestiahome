@@ -17,7 +17,7 @@ from django.utils.crypto import get_random_string
 from src.core.images import encode_upload
 
 BACKUP_PREFIX = "_originals_backup"
-_CONVERT_SUFFIXES = {".jpg", ".jpeg", ".png"}
+_CONVERT_SUFFIXES = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
 _UNSAFE = (SuspiciousFileOperation, ValueError, OSError)
 
 

@@ -208,6 +208,19 @@ class SeoTests(TestCase):
         response = self.client.get("/robots.txt")
         self.assertContains(response, "Sitemap: http://testserver/sitemap.xml")
 
+    def test_root_favicon_serves_gestia_ico(self):
+        response = self.client.get("/favicon.ico")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/x-icon")
+        body = (
+            b"".join(response.streaming_content)
+            if getattr(response, "streaming", False)
+            else response.content
+        )
+        self.assertGreater(len(body), 100)
+        home = self.client.get("/")
+        self.assertContains(home, 'href="/favicon.ico?v=g1"')
+
     def test_english_page_chrome(self):
         response = self.client.get("/en/")
         self.assertEqual(response.status_code, 200)

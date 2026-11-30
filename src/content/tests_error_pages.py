@@ -47,7 +47,7 @@ class ErrorPageTests(TestCase):
             resp = self.client.get("/zzz-no-such-page/")
         self.assertEqual(resp.status_code, 404)
         html = resp.content.decode()
-        self.assertIn("images/favicon.ico", html)
+        self.assertIn("favicon.ico", html)
         self.assertIn("util-page__logo", html)
         self.assertIn("5493c.png", html)
         # The header may still use SiteSettings.logo; the 404 mark must stay 5493c.

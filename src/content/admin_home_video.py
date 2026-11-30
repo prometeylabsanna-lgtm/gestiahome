@@ -12,6 +12,7 @@ from src.content.admin_limits import tighten
 from src.content.models import HomeBlock
 from src.core.admin_base import AdminImagePreviewWidget
 from src.core.admin_lang import UK_TAB
+from src.core.uploads import annotate_upload
 
 VIDEO_FIELDS = ("media_kind", "image", "video", "poster")
 FIELD_PREFIX = "page_video_"
@@ -79,6 +80,7 @@ class PageVideoMixin:
                     if isinstance(db_field, models.ImageField) and formfield is not None:
                         formfield.widget = AdminImagePreviewWidget()
                     tighten(formfield, None, HINTS.get(name, ""))
+                    annotate_upload(name, formfield)
                     formfield.initial = getattr(video, name)
                     self.fields[video_field_name(name)] = formfield
 

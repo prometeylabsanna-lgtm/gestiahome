@@ -4,6 +4,7 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN}
+      ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL}
     volumes:
       - ./deploy/nginx/docker.prod.conf.template:/nginx-ssl.template:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro

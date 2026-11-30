@@ -7,6 +7,7 @@ from src.content.models import HomeBlock
 from src.core.admin_base import GestiaModelAdmin
 from src.core.admin_hints import seo_hint
 from src.core.admin_tinymce import force_tinymce, tinymce_widget
+from src.core.uploads import annotate_form
 
 VIDEO_HINT = "MP4 або WEBM."
 _TINY = frozenset({"text_uk", "text_en", "text_fr"})
@@ -68,4 +69,4 @@ class KeyedBlockAdmin(GestiaModelAdmin):
             hint = self._hint_for(name)
             if hint:
                 field.help_text = hint
-        return form
+        return annotate_form(form)

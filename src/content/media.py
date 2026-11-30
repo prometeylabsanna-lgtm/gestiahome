@@ -5,7 +5,25 @@ from django.db import models
 
 from src.core.fields import WebPImageField
 
-IMAGE_VALIDATOR = FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
+class ShopImageValidator(FileExtensionValidator):
+    """JPG, JPEG, PNG, WebP і HEIC/HEIF. deconstruct лишає старий список, щоб не плодити AlterField."""
+
+    def __init__(self, allowed_extensions=None, message=None, code=None):
+        super().__init__(
+            ["jpg", "jpeg", "png", "webp", "heic", "heif"],
+            message=message,
+            code=code,
+        )
+
+    def deconstruct(self):
+        return (
+            "django.core.validators.FileExtensionValidator",
+            [["jpg", "jpeg", "png", "webp"]],
+            {},
+        )
+
+
+IMAGE_VALIDATOR = ShopImageValidator()
 VIDEO_VALIDATOR = FileExtensionValidator(["mp4", "webm"])
 
 

@@ -42,9 +42,9 @@
   <link rel="icon" href="{{ site_settings.favicon.url }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ site_settings.favicon.url }}">
   {% else %}
-  <link rel="icon" href="{% static 'images/favicon.ico' %}" sizes="any">
-  <link rel="icon" href="{% static 'images/favicon.png' %}" type="image/png">
-  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+  <link rel="icon" href="{% url 'favicon' %}?v=g1" sizes="any">
+  <link rel="icon" href="{% static 'images/favicon.png' %}?v=g1" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}?v=g1">
   {% endif %}
   {% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">

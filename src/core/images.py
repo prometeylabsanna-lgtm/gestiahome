@@ -1,4 +1,4 @@
-"""JPEG/PNG → WebP під час збереження нового файлу."""
+"""JPEG/PNG/HEIC → WebP під час збереження нового файлу."""
 
 from __future__ import annotations
 
@@ -6,28 +6,42 @@ import logging
 from io import BytesIO
 from pathlib import Path
 
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import ImageField
 from django.db.models.signals import pre_save
 from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 
 logger = logging.getLogger(__name__)
 
 QUALITY = 82
 MAX_SIDE = 2560
-_CONVERT_SUFFIXES = {".jpg", ".jpeg", ".png"}
+MAX_PIXELS = 60_000_000
+_CONVERT_SUFFIXES = {".jpg", ".jpeg", ".png", ".heic", ".heif"}
+_HEIF_SUFFIXES = {".heic", ".heif"}
+_CONVERT_FORMATS = {"JPEG", "PNG", "HEIF", "HEIC"}
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+register_heif_opener()
 
 
 def encode_upload(uploaded, source_name: str) -> ContentFile | None:
     suffix = Path(source_name or "").suffix.lower()
     if suffix not in _CONVERT_SUFFIXES:
         return None
+    cached = getattr(uploaded, "_gestia_webp", None)
+    if cached is not None:
+        return cached
     _rewind(uploaded)
     image = None
     try:
         image = Image.open(uploaded)
+        if image.width * image.height > MAX_PIXELS:
+            raise OverflowError("too many pixels")
         image.load()
-        if (image.format or "").upper() not in {"JPEG", "PNG"}:
+        if (image.format or "").upper() not in _CONVERT_FORMATS:
+            if suffix in _HEIF_SUFFIXES:
+                raise ValidationError("Файл iPhone не вдалося перетворити на WebP.")
             return None
         try:
             image = ImageOps.exif_transpose(image) or image
@@ -39,9 +53,18 @@ def encode_upload(uploaded, source_name: str) -> ContentFile | None:
         buffer = BytesIO()
         image.save(buffer, format="WEBP", quality=QUALITY, method=6)
         stem = Path(source_name).stem or "image"
-        return ContentFile(buffer.getvalue(), name=f"{stem}.webp")
+        content = ContentFile(buffer.getvalue(), name=f"{stem}.webp")
+        try:
+            uploaded._gestia_webp = content
+        except Exception:
+            pass
+        return content
+    except ValidationError:
+        raise
     except Exception:
         logger.warning("Не вдалося обробити зображення %s", Path(source_name).name)
+        if suffix in _HEIF_SUFFIXES:
+            raise ValidationError("Файл iPhone не вдалося перетворити на WebP.") from None
         return None
     finally:
         if image is not None:

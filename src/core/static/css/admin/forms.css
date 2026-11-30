@@ -177,3 +177,9 @@ html body .change-form input.gestia-sort {
   flex: 0 0 4.5rem;
   align-self: flex-start;
 }
+
+.gestia-upload-limit {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 600;
+}

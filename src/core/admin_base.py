@@ -5,9 +5,14 @@ from unfold.admin import ModelAdmin, StackedInline, TabularInline
 from unfold.widgets import UnfoldAdminImageFieldWidget
 
 from src.core.admin_filters import HorizontalFiltersMixin
+from src.core.uploads import PHOTO_HINT, annotate_form, annotate_upload
 
-IMAGE_HELP = "JPG або PNG, довша сторона до 2560 px."
+IMAGE_HELP = PHOTO_HINT
 _PREVIEW_ORDER = ("image", "card_image", "logo")
+_IMAGE_ACCEPT = (
+    "image/jpeg,image/png,image/webp,image/heic,image/heif,"
+    ".jpg,.jpeg,.png,.webp,.heic,.heif"
+)
 
 
 class AdminImagePreviewWidget(UnfoldAdminImageFieldWidget):
@@ -15,7 +20,7 @@ class AdminImagePreviewWidget(UnfoldAdminImageFieldWidget):
 
     def __init__(self, attrs=None):
         merged = dict(attrs or {})
-        merged["accept"] = "image/*"
+        merged["accept"] = _IMAGE_ACCEPT
         super().__init__(attrs=merged)
 
 
@@ -26,7 +31,11 @@ class ImagePreviewMixin:
         formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
         if isinstance(db_field, models.ImageField) and formfield is not None and not formfield.help_text:
             formfield.help_text = IMAGE_HELP
-        return formfield
+        return annotate_upload(db_field.name, formfield)
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change=change, **kwargs)
+        return annotate_form(form)
 
 
 class GestiaModelAdmin(HorizontalFiltersMixin, ImagePreviewMixin, ModelAdmin):
@@ -49,11 +58,15 @@ class GestiaModelAdmin(HorizontalFiltersMixin, ImagePreviewMixin, ModelAdmin):
 
 
 class GestiaTabularInline(ImagePreviewMixin, TabularInline):
-    pass
+    def get_formset(self, request, obj=None, **kwargs):
+        formset = super().get_formset(request, obj, **kwargs)
+        return annotate_form(formset)
 
 
 class GestiaStackedInline(ImagePreviewMixin, StackedInline):
-    pass
+    def get_formset(self, request, obj=None, **kwargs):
+        formset = super().get_formset(request, obj, **kwargs)
+        return annotate_form(formset)
 
 
 def preview_url(obj) -> str:

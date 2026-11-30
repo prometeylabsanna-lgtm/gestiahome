@@ -3,12 +3,11 @@ from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.db.utils import OperationalError, ProgrammingError
 
-from src.content.media import MediaChoice
+from src.content.media import IMAGE_VALIDATOR, MediaChoice
 from src.core.fields import WebPImageField
 from src.core.slug import ensure_new_slug
 from src.core.utils import localized
 
-IMAGE_VALIDATOR = FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
 VIDEO_VALIDATOR = FileExtensionValidator(["mp4", "webm"])
 
 

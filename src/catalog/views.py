@@ -202,9 +202,9 @@ def product_detail(request, slug):
 
 def _suggest_price(product, currency):
     if product.is_coming_soon:
-        from src.catalog.catalog_total_data import COMING_SOON_LABEL
+        from src.catalog.catalog_total_data import coming_soon_label
 
-        return COMING_SOON_LABEL
+        return coming_soon_label()
     amount = product.price_eur if currency == "eur" else product.price_uah
     whole = int(Decimal(amount or 0).quantize(Decimal("1")))
     text = f"{whole:,}".replace(",", " ")

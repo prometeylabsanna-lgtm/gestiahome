@@ -2,12 +2,15 @@ from decimal import Decimal
 from io import StringIO
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import translation
 
-from src.catalog.catalog_total_data import BOXES, COMING_SOON_LABEL
+from src.catalog.catalog_total_data import ADDONS, BOXES, COMING_SOON_FR, COMING_SOON_LABEL
+from src.core.html_sanitize import sanitize_rich_html
 from src.catalog.menu_filters import ACCESSORY_SKUS
 from src.catalog.models import CatalogCell, Category, Product
+from src.commerce.cart import lines
 from src.content.home_slots import home_popular
 from src.content.models import HomeCollection
 from src.content.models_menu import MenuGroupItem
@@ -29,14 +32,13 @@ class AlignCatalogTotalTests(TestCase):
         self.assertGreater(_changes(out.getvalue()), 0)
         self.assertIn("dry-run: без запису", out.getvalue())
         self.assertEqual(Product.objects.get(sku="COL-TARTAN").price_uah, before)
+        self.assertFalse(Product.objects.filter(sku="COL-BAROKO").exists())
         self.assertFalse(Product.objects.filter(sku="COL-BOROKKO").exists())
 
     def test_align_prices_order_addons_and_second_run_is_empty(self):
         dytynstvo = Product.objects.get(sku="COL-DYTYNSTVO")
-        kept_en = dytynstvo.name_en
-        kept_fr = dytynstvo.name_fr
-        kept_title_en = HomeCollection.objects.get(slug="dytynstvo").title_en
-        kept_title_fr = HomeCollection.objects.get(slug="dytynstvo").title_fr
+        kept_uah = dytynstvo.price_uah
+        kept_eur = dytynstvo.price_eur
         extra = Product.objects.create(
             category=Category.objects.get(slug="kolektsiini-dodatky"),
             sku="ZZ-EXTRA",
@@ -71,15 +73,15 @@ class AlignCatalogTotalTests(TestCase):
         slugs = [row.slug for row in _home_collections()]
         self.assertEqual(slugs, [box["slug"] for box in BOXES])
         prices = {
-            "COL-BOROKKO": ("4999.00", "100.00"),
-            "COL-STARYI-SERVIS": ("3999.00", "0.00"),
+            "COL-BAROKO": ("4999.00", "100.00"),
+            "COL-STARYI-SERVIS": ("3999.00", "80.00"),
             "COL-TARTAN": ("5800.00", "120.00"),
             "COL-AROMAT-KHVOI": ("6800.00", "140.00"),
             "ADD-DIDUKH": ("850.00", "17.00"),
             "ADD-HOLDERS-EXTRA": ("1500.00", "30.00"),
             "ADD-NAPKIN": ("600.00", "13.00"),
             "ADD-HOLDERS-2": ("700.00", "15.00"),
-            "ADD-RINGS": ("600.00", "0.00"),
+            "ADD-RINGS": ("600.00", "13.00"),
             "ADD-NAPKIN-PLAID": ("700.00", "16.00"),
             "ADD-RINGS-GOLD": ("600.00", "13.00"),
             "ADD-HOLDERS": ("1500.00", "30.00"),
@@ -90,28 +92,38 @@ class AlignCatalogTotalTests(TestCase):
             self.assertEqual(product.price_eur, Decimal(eur), sku)
             self.assertTrue(product.is_active, sku)
 
+        tartan_spec = next(box for box in BOXES if box["sku"] == "COL-TARTAN")
         tartan = HomeCollection.objects.get(slug="tartan")
-        self.assertIn("Коллекція натхненна естетикою європейського Різдва", tartan.text_uk)
+        self.assertEqual(tartan.text_uk, tartan_spec["text_uk"])
+        self.assertIn("Колекція натхненна естетикою європейського Різдва", tartan.text_uk)
         self.assertIn("The collection draws inspiration", tartan.story_en)
         self.assertEqual(tartan.box_items_uk, "")
-        self.assertEqual(tartan.title_en, "Tartan")
-        self.assertEqual(tartan.title_fr, "Tartan")
+        self.assertEqual(tartan.title_en, "Tartan Collection")
+        self.assertEqual(tartan.title_fr, tartan_spec["name_fr"])
+        self.assertIn("\u00a0", tartan.title_fr)
 
+        staryi_spec = next(box for box in BOXES if box["sku"] == "COL-STARYI-SERVIS")
         staryi = HomeCollection.objects.get(slug="staryi-babusyn-servis")
-        self.assertEqual(staryi.title_en, "")
-        self.assertEqual(staryi.title_fr, "")
-        self.assertIn("Памʼятаєте, як у дитинстві", staryi.text_uk)
+        self.assertEqual(staryi.title_en, "Grandmother’s Old Tableware Collection")
+        self.assertEqual(staryi.title_fr, staryi_spec["name_fr"])
+        self.assertEqual(staryi.text_uk, staryi_spec["text_uk"])
+        self.assertEqual(staryi.story_fr, sanitize_rich_html(staryi_spec["text_fr"]))
+        self.assertIn("&nbsp;?", staryi.story_fr)
+        self.assertIn("\u00a0", staryi.title_fr)
 
         childhood = Product.objects.get(sku="COL-DYTYNSTVO")
         collection = HomeCollection.objects.get(slug="dytynstvo")
         self.assertTrue(childhood.is_coming_soon)
+        self.assertEqual(childhood.price_uah, kept_uah)
+        self.assertEqual(childhood.price_eur, kept_eur)
         self.assertEqual(childhood.name_uk, "Дитинство")
-        self.assertEqual(childhood.name_en, kept_en)
-        self.assertEqual(childhood.name_fr, kept_fr)
-        self.assertEqual(collection.title_en, kept_title_en)
-        self.assertEqual(collection.title_fr, kept_title_fr)
+        self.assertEqual(childhood.name_en, "Childhood Collection")
+        self.assertEqual(childhood.name_fr, collection.title_fr)
+        self.assertEqual(collection.title_en, "Childhood Collection")
+        self.assertIn("\u00a0", collection.title_fr)
         self.assertEqual(collection.text_uk, COMING_SOON_LABEL)
-        self.assertEqual(collection.story_fr, COMING_SOON_LABEL)
+        self.assertEqual(collection.text_en, COMING_SOON_LABEL)
+        self.assertEqual(collection.story_fr, COMING_SOON_FR)
         self.assertFalse(collection.image_large)
         self.assertFalse(collection.image_small)
         self.assertTrue(childhood.card_image)
@@ -122,15 +134,27 @@ class AlignCatalogTotalTests(TestCase):
             [],
         )
 
-        borokko = HomeCollection.objects.get(slug="ukrainske-borokko")
+        baroko = HomeCollection.objects.get(slug="ukrainske-baroko")
+        self.assertEqual(baroko.product.sku, "COL-BAROKO")
+        self.assertEqual(baroko.title_uk, "Українське бароко")
+        self.assertNotIn("борокко", baroko.text_uk)
+        self.assertIn("Дідух", baroko.text_uk)
         addon_skus = list(
-            borokko.addons.through.objects.filter(homecollection_id=borokko.pk)
+            baroko.addons.through.objects.filter(homecollection_id=baroko.pk)
             .order_by("id")
             .values_list("product__sku", flat=True)
         )
         self.assertEqual(addon_skus, ["ADD-DIDUKH", "ADD-HOLDERS-EXTRA", "ADD-NAPKIN"])
-        self.assertEqual(Product.objects.get(sku="ADD-NAPKIN").name_en, "")
-        self.assertEqual(Product.objects.get(sku="ADD-RINGS").name_fr, "")
+        for spec in ADDONS:
+            addon = Product.objects.get(sku=spec["sku"])
+            self.assertEqual(addon.name_uk, spec["name_uk"], spec["sku"])
+            self.assertEqual(addon.name_en, spec["name_en"], spec["sku"])
+            self.assertEqual(addon.name_fr, spec["name_fr"], spec["sku"])
+        napkin = Product.objects.get(sku="ADD-NAPKIN")
+        self.assertEqual(baroko.addons.get(sku="ADD-NAPKIN").pk, napkin.pk)
+        aromat = HomeCollection.objects.get(slug="aromat-khvoi")
+        self.assertEqual(aromat.addons.get(sku="ADD-NAPKIN").pk, napkin.pk)
+        self.assertEqual(aromat.addons.get(sku="ADD-RINGS-GOLD").name_uk, "Кільця золоті, 4 шт.")
 
         extra.refresh_from_db()
         self.assertFalse(extra.is_active)
@@ -181,3 +205,68 @@ class AlignCatalogTotalTests(TestCase):
         product = Product.objects.get(sku="COL-DYTYNSTVO")
         rejected = self.client.post(reverse("cart_add"), {"sku": product.sku, "qty": "1"})
         self.assertEqual(rejected.status_code, 422)
+
+        with translation.override("fr"):
+            french = self.client.get(reverse("collection", kwargs={"slug": "dytynstvo"}))
+        self.assertContains(french, COMING_SOON_FR)
+        self.assertNotContains(french, COMING_SOON_LABEL)
+
+    def test_renames_legacy_baroko_sku_and_slug(self):
+        category = Category.objects.get(slug="kolektsiini-dodatky")
+        product = Product.objects.create(
+            category=category,
+            sku="COL-BOROKKO",
+            slug="ukrainske-borokko",
+            name_uk="Українське борокко",
+            price_uah=Decimal("1.00"),
+            price_eur=Decimal("1.00"),
+            stock_qty=99,
+        )
+        HomeCollection.objects.create(
+            slug="ukrainske-borokko",
+            title_uk="Українське борокко",
+            product=product,
+            sort=9,
+        )
+        call_command("align_catalog_total", stdout=StringIO())
+        product.refresh_from_db()
+        self.assertEqual(product.sku, "COL-BAROKO")
+        self.assertEqual(product.slug, "ukrainske-baroko")
+        self.assertEqual(product.name_uk, "Українське бароко")
+        self.assertFalse(Product.objects.filter(sku="COL-BOROKKO").exists())
+        self.assertFalse(HomeCollection.objects.filter(slug="ukrainske-borokko").exists())
+        collection = HomeCollection.objects.get(slug="ukrainske-baroko")
+        self.assertEqual(collection.product_id, product.pk)
+        second = StringIO()
+        call_command("align_catalog_total", stdout=second)
+        self.assertEqual(_changes(second.getvalue()), 0)
+
+    def test_cart_total_is_box_plus_separate_addon(self):
+        call_command("align_catalog_total", stdout=StringIO())
+        box = Product.objects.get(sku="COL-BAROKO")
+        addon = Product.objects.get(sku="ADD-DIDUKH")
+        added_box = self.client.post(reverse("cart_add"), {"sku": box.sku, "qty": "1"})
+        added_addon = self.client.post(reverse("cart_add"), {"sku": addon.sku, "qty": "1"})
+        self.assertEqual(added_box.status_code, 302)
+        self.assertEqual(added_addon.status_code, 302)
+        self.assertEqual(self.client.session["cart"], {box.sku: 1, addon.sku: 1})
+
+        request = RequestFactory().get("/")
+        request.session = self.client.session
+        rows, total = lines(request, "uah")
+        self.assertEqual([row["sku"] for row in rows], [box.sku, addon.sku])
+        self.assertEqual(rows[0]["unit"], box.price_uah)
+        self.assertEqual(rows[1]["unit"], addon.price_uah)
+        self.assertEqual(total, box.price_uah + addon.price_uah)
+        self.assertEqual(total, Decimal("5849.00"))
+        _, total_eur = lines(request, "eur")
+        self.assertEqual(total_eur, box.price_eur + addon.price_eur)
+        self.assertEqual(total_eur, Decimal("117.00"))
+
+        page = self.client.get(reverse("collection", kwargs={"slug": "ukrainske-baroko"}))
+        self.assertContains(page, "4 999")
+        self.assertContains(page, "850")
+        self.assertNotContains(page, "5 849")
+        self.assertContains(page, "Серветки коричневі 35 см, 4 шт.")
+        self.assertNotContains(page, "входить у сет")
+        self.assertNotContains(page, "включено")

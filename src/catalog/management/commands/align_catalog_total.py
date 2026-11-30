@@ -5,7 +5,7 @@ from src.catalog.catalog_total import align_catalog
 
 
 class Command(BaseCommand):
-    help = "Вирівнює колекції й каталог за total.txt. Ідемпотентна, без видалення записів і файлів."
+    help = "Вирівнює колекції й каталог за фінальними текстами. Ідемпотентна, без видалення записів і файлів."
 
     def add_arguments(self, parser):
         parser.add_argument(

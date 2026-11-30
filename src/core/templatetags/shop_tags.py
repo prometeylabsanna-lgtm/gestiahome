@@ -65,9 +65,9 @@ def block_text(context, name, default=""):
 @register.simple_tag(takes_context=True)
 def home_price(context, product):
     if getattr(product, "is_coming_soon", False):
-        from src.catalog.catalog_total_data import COMING_SOON_LABEL
+        from src.catalog.catalog_total_data import coming_soon_label
 
-        return COMING_SOON_LABEL
+        return coming_soon_label()
     currency = context.get("currency") or "uah"
     if currency == "eur":
         return format_money(product.price_eur, "eur")

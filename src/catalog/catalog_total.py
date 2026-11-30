@@ -1,4 +1,4 @@
-"""Ідемпотентне вирівнювання каталогу за total.txt. Медіафайли не чіпає."""
+"""Ідемпотентне вирівнювання каталогу за фінальними текстами. Медіафайли не чіпає."""
 
 from decimal import Decimal
 
@@ -9,7 +9,6 @@ from src.catalog.catalog_total_data import (
     BOXES,
     CARD_LABEL,
     CATEGORY_SLUG,
-    COMING_SOON_LABEL,
     KEEP_SKUS,
     MENU_GROUP_UK,
     SEO_FIELDS,
@@ -21,7 +20,6 @@ from src.content.models import HomeBlock, HomeCollection
 from src.content.models_menu import MenuGroup, MenuGroupItem
 from src.core.html_sanitize import sanitize_rich_html
 from src.core.slug import unique_slug
-from src.core.utils import format_money
 
 LONG_FIELDS = frozenset(
     {
@@ -98,7 +96,11 @@ def _apply(obj, values, log, label):
     changed = []
     image_names = {field.name for field in obj._meta.concrete_fields if isinstance(field, ImageField)}
     for field, raw in values.items():
-        new = sanitize_rich_html(raw) if field in RICH_FIELDS and isinstance(raw, str) else raw
+        if field in RICH_FIELDS and isinstance(raw, str):
+            # pre_save канонізує U+00A0 у &nbsp;. Пишемо вже цю форму, інакше кожен запуск міняє поле.
+            new = sanitize_rich_html(raw)
+        else:
+            new = raw
         if field in image_names:
             old = _file_name(obj, field)
             new_name = raw or ""
@@ -129,6 +131,17 @@ def _slug_for_create(model, slug, source):
     if slug and not model.objects.filter(slug=slug).exists():
         return slug
     return unique_slug(model, source or slug or "item")
+
+
+def _find(model, field, primary, legacy):
+    found = model.objects.filter(**{field: primary}).first()
+    if found is not None:
+        return found
+    for key in legacy:
+        found = model.objects.filter(**{field: key}).first()
+        if found is not None:
+            return found
+    return None
 
 
 def _category(log):
@@ -170,14 +183,10 @@ def _product_values(spec, *, description):
             "description_uk": description,
             "description_en": "",
             "description_fr": "",
+            "name_en": spec.get("name_en", ""),
+            "name_fr": spec.get("name_fr", ""),
         }
     )
-    if not spec.get("keep_translated_names"):
-        values["name_en"] = ""
-        values["name_fr"] = ""
-    else:
-        values.pop("name_en", None)
-        values.pop("name_fr", None)
     return values
 
 
@@ -218,18 +227,14 @@ def _upsert_box(spec, category, log):
             "description_uk": spec["text_uk"],
             "description_en": spec["text_en"],
             "description_fr": spec["text_fr"],
+            "name_en": spec["name_en"],
+            "name_fr": spec["name_fr"],
         }
     )
     if spec["price_uah"] is not None:
         values["price_uah"] = _money(spec["price_uah"])
         values["price_eur"] = _money(spec["price_eur"])
-    if spec["keep_translated_names"]:
-        values.pop("name_en", None)
-        values.pop("name_fr", None)
-    else:
-        values["name_en"] = spec["name_en"]
-        values["name_fr"] = spec["name_fr"]
-    product = Product.objects.filter(sku=spec["sku"]).first()
+    product = _find(Product, "sku", spec["sku"], spec.get("legacy_skus", ()))
     if product is None:
         if spec["price_uah"] is None:
             values["price_uah"] = Decimal("0.00")
@@ -246,6 +251,8 @@ def _upsert_box(spec, category, log):
             f"price_uah={product.price_uah} price_eur={product.price_eur}"
         )
         return product
+    values["sku"] = spec["sku"]
+    values["slug"] = spec["slug"]
     if product.category_id != category.pk:
         values["category"] = category
     _apply(product, values, log, f"Product {product.sku}")
@@ -270,16 +277,12 @@ def _collection_values(spec):
             "label_uk": label_uk,
             "label_en": label_en,
             "label_fr": label_fr,
+            "title_en": spec["name_en"],
+            "title_fr": spec["name_fr"],
             "is_active": True,
             "sort": spec["sort"],
         }
     )
-    if spec["keep_translated_names"]:
-        values.pop("label_en", None)
-        values.pop("label_fr", None)
-    else:
-        values["title_en"] = spec["name_en"]
-        values["title_fr"] = spec["name_fr"]
     if spec["clear_collection_images"]:
         values["image_large"] = ""
         values["image_small"] = ""
@@ -309,7 +312,7 @@ def _set_addons(collection, addon_products, log):
 
 def _upsert_collection(spec, product, block, addon_products, log):
     values = _collection_values(spec)
-    collection = HomeCollection.objects.filter(slug=spec["slug"]).first()
+    collection = _find(HomeCollection, "slug", spec["slug"], spec.get("legacy_slugs", ()))
     if collection is None:
         collection = HomeCollection(
             slug=_slug_for_create(HomeCollection, spec["slug"], spec["name_uk"]),
@@ -320,6 +323,7 @@ def _upsert_collection(spec, product, block, addon_products, log):
         collection.save()
         log.change(f"CREATED HomeCollection {collection.slug} title={collection.title_uk!r}")
     else:
+        values["slug"] = spec["slug"]
         if collection.block_id != block.pk:
             values["block"] = block
         if collection.product_id != product.pk:
@@ -371,13 +375,11 @@ def _sync_menu(collections, log):
                 extra.is_active = False
                 extra.save(update_fields=["is_active"])
                 log.change(f"HIDDEN MenuGroupItem duplicate {extra.pk} {collection.slug}")
-        labels = {}
-        if not spec["keep_translated_names"]:
-            labels = {
-                "label_uk": f"«{spec['name_uk']}»",
-                "label_en": spec["name_en"],
-                "label_fr": spec["name_fr"],
-            }
+        labels = {
+            "label_uk": f"«{spec['name_uk']}»",
+            "label_en": spec["name_en"],
+            "label_fr": spec["name_fr"],
+        }
         if item is None:
             item = MenuGroupItem(
                 group=group,
@@ -452,9 +454,7 @@ def _notes(log):
     log.info(
         f"ORDER_ITEMS {OrderItem.objects.count()} snapshot=sku,name,qty,unit_price product_fk=no"
     )
-    log.info(f"HOLD eur0_display {format_money(Decimal('0.00'), 'eur')}")
-    log.info("HOLD name_en/name_fr empty: Старий бабусин сервіз and all addons")
-    log.info(f"HOLD coming_soon_label {COMING_SOON_LABEL!r}")
+    log.info("HOLD dytynstvo price left unchanged; storefront shows coming soon")
     for product in Product.objects.filter(sku__in=KEEP_SKUS).order_by("sku"):
         photos = []
         if product.card_image:

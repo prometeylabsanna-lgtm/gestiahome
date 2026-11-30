@@ -216,7 +216,7 @@ class AlignCatalogTotalTests(TestCase):
         for card, name in zip(cards, names):
             self.assertIn(name, card)
         media = cards[4].split("nd-card__media", 1)[1].split("</span>", 1)[0]
-        self.assertNotIn("<img", media)
+        self.assertIn("<img", media)
         self.assertIn(COMING_SOON_LABEL, cards[4])
         self.assertNotContains(page, "Квітка-душа")
         self.assertNotContains(page, "Бокс «Тартан»")

@@ -128,9 +128,9 @@ ADDONS = (
     {
         "sku": 'ADD-HOLDERS-EXTRA',
         "slug": 'addon-pidsvichnyky-extra',
-        "name_uk": 'Набір з 2 додаткових підсвічників з покутської кераміки, 2 свічок і 2 кручених купок рафії',
-        "name_en": 'Set of 2 Pokuttia Ceramic Candle Holders, 2 Candles and 2 Twisted Raffia Bundles',
-        "name_fr": 'Lot de 2 bougeoirs en céramique de Pokouttia, 2 bougies et 2 torsades de raphia',
+        "name_uk": 'Набір з 2 додаткових підсвічників з покутської кераміки, 2 свічок і крученого снопа',
+        "name_en": 'Set of 2 Pokuttia Ceramic Candle Holders, 2 Candles and a Twisted Sheaf',
+        "name_fr": 'Lot de 2 bougeoirs en céramique de Pokouttia, 2 bougies et une gerbe torsadée',
         "price_uah": '1500.00',
         "price_eur": '30.00',
     },
@@ -382,7 +382,7 @@ BOXES = (
         "box_items_uk": BAROKO_BOX_UK,
         "box_items_en": BAROKO_BOX_EN,
         "box_items_fr": BAROKO_BOX_FR,
-        "addons": ('ADD-DIDUKH', 'ADD-HOLDERS-EXTRA', 'ADD-NAPKIN'),
+        "addons": ('ADD-HOLDERS-EXTRA', 'ADD-NAPKIN', 'ADD-DIDUKH'),
     },
     {
         "sku": 'COL-STARYI-SERVIS',

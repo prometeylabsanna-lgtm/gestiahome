@@ -205,10 +205,13 @@ def _suggest_price(product, currency):
         from src.catalog.catalog_total_data import coming_soon_label
 
         return coming_soon_label()
+    from src.core.utils import currency_labels
+
     amount = product.price_eur if currency == "eur" else product.price_uah
     whole = int(Decimal(amount or 0).quantize(Decimal("1")))
     text = f"{whole:,}".replace(",", " ")
-    return f"{text} €" if currency == "eur" else f"{text} UAH"
+    uah, _sign, eur = currency_labels()
+    return f"{text} {eur}" if currency == "eur" else f"{text} {uah}"
 
 
 def _suggest_image(product):

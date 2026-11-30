@@ -80,8 +80,8 @@ class SiteSettings(SingletonModel):
     currency_uah = models.CharField(
         "Суфікс гривні",
         max_length=8,
-        default="UAH",
-        help_text="Після ціни в гривнях, зараз «UAH».",
+        default="грн",
+        help_text="Після ціни в гривнях, зараз «грн».",
     )
     currency_uah_sign = models.CharField(
         "Знак гривні",

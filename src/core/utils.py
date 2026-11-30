@@ -22,7 +22,7 @@ def localized(obj, field: str, language: str | None = None) -> str:
 
 
 def currency_labels() -> tuple[str, str, str]:
-    uah, uah_sign, eur = "UAH", "₴", "€"
+    uah, uah_sign, eur = "грн", "₴", "€"
     try:
         from django.db.utils import OperationalError, ProgrammingError
         from src.content.models import SiteSettings

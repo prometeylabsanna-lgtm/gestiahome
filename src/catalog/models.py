@@ -504,8 +504,10 @@ class CatalogCell(models.Model):
 
     @property
     def price_label(self):
+        from src.core.utils import currency_labels
+
         whole = int(Decimal(self.price_uah).quantize(Decimal("1")))
-        return f"{whole:,}".replace(",", " ") + " UAH"
+        return f"{whole:,}".replace(",", " ") + " " + currency_labels()[0]
 
     @property
     def photo_url(self):

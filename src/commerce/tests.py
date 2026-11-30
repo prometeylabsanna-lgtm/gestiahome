@@ -157,7 +157,7 @@ class CheckoutTests(TestCase):
         session.save()
         page = self.client.get("/koshik/")
         self.assertContains(page, "Сніг")
-        self.assertContains(page, "200 UAH")
+        self.assertContains(page, "200 грн")
         self.assertContains(page, "Перейти до оформлення")
         self.assertNotContains(page, "figma.com")
         checkout = self.client.get("/zamovlennia/")
@@ -336,13 +336,13 @@ class CheckoutTests(TestCase):
         session.save()
         total = self.product.price_uah * snow_qty + lamp.price_uah * lamp_qty
         self.assertEqual(total, Decimal("4700"))
-        total_label = f"{int(total):,}".replace(",", " ") + " UAH"
+        total_label = f"{int(total):,}".replace(",", " ") + " грн"
         cart = self.client.get("/koshik/")
         checkout = self.client.get("/zamovlennia/")
         self.assertContains(cart, "Сніг")
         self.assertContains(cart, "Лампа")
-        self.assertContains(cart, "200 UAH")
-        self.assertContains(cart, "4 500 UAH")
+        self.assertContains(cart, "200 грн")
+        self.assertContains(cart, "4 500 грн")
         self.assertContains(cart, 'value="2"')
         self.assertContains(cart, 'value="3"')
         self.assertContains(cart, total_label)

@@ -128,7 +128,7 @@ class CheckoutNdTests(TestCase):
         self.assertContains(response, "Бокс «Різдвяний Шишки»")
         self.assertContains(response, "× 1")
         self.assertContains(response, "× 2")
-        self.assertContains(response, "11 380 UAH")
+        self.assertContains(response, "11 380 грн")
         self.assertNotContains(response, "₴ 11 380 грн")
         self.assertNotContains(response, "Укрпошта")
         self.assertNotContains(response, "Коментар")

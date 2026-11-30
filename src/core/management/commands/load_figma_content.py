@@ -86,7 +86,9 @@ class Command(BaseCommand):
 
         from django.apps import apps as django_apps
 
-        from src.content.migrations.0007_english_content_copy import fill_english_content
+        fill_english_content = importlib.import_module(
+            "src.content.migrations.0007_english_content_copy"
+        ).fill_english_content
 
         importlib.import_module(
             "src.catalog.migrations.0013_fill_catalogcell_label_en"
@@ -450,6 +452,8 @@ class Command(BaseCommand):
         site.pinterest_url = "https://www.pinterest.com/"
         site.footer_note_uk = "© Gestia Home 2026. У|сі права захищені."
         site.developer_note_uk = ""
+        if site.currency_uah == "UAH":
+            site.currency_uah = "грн"
         site.save()
 
     def _clear_demo_pages(self):

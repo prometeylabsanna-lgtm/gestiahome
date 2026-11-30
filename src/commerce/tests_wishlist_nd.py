@@ -64,7 +64,7 @@ class WishlistNdTests(TestCase):
         self.assertContains(response, "Бокс «Різдвяний Шишки»")
         self.assertContains(response, "Бокс «Газетний»")
         self.assertContains(response, "Бокс «Квітковий»")
-        self.assertContains(response, "8 990 UAH")
+        self.assertContains(response, "8 990 грн")
         self.assertContains(response, "В кошик")
         self.assertContains(response, "css/nd/wishlist.css")
         self.assertNotContains(response, "css/pages/wishlist.css")

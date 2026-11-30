@@ -48,7 +48,7 @@
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <input type="hidden" name="currency" value="uah">
-        <button type="submit" role="option" aria-selected="{% if currency == 'uah' %}true{% else %}false{% endif %}"{% if currency == 'uah' %} class="is-current"{% endif %}>₴ · UAH</button>
+        <button type="submit" role="option" aria-selected="{% if currency == 'uah' %}true{% else %}false{% endif %}"{% if currency == 'uah' %} class="is-current"{% endif %}>₴ · {{ site_settings.currency_uah|default:"грн" }}</button>
       </form>
       <form action="{% url 'set_currency' %}" method="post">
         {% csrf_token %}

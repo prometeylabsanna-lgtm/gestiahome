@@ -97,7 +97,7 @@ class AlignCatalogTotalTests(TestCase):
         self.assertEqual(tartan.text_uk, tartan_spec["text_uk"])
         self.assertIn("Колекція натхненна естетикою європейського Різдва", tartan.text_uk)
         self.assertIn("The collection draws inspiration", tartan.story_en)
-        self.assertEqual(tartan.box_items_uk, "")
+        self.assertEqual(tartan.box_items_uk, tartan_spec["box_items_uk"])
         self.assertEqual(tartan.title_en, "Tartan")
         self.assertEqual(tartan.title_fr, "Tartan")
         self.assertNotIn("Collection", tartan.title_en)
@@ -112,6 +112,24 @@ class AlignCatalogTotalTests(TestCase):
         self.assertIn("&nbsp;?", staryi.story_fr)
         self.assertNotIn("\u00a0", staryi.title_fr)
         self.assertNotIn("«", staryi.title_fr)
+
+        box_item_expectations = (
+            ("ukrainske-baroko", 7, "Ваза з покутської кераміки", "Посилання на відео майстер-класу"),
+            ("aromat-khvoi", 8, "Керамічне кашпо", "Посилання на відео майстер-класу"),
+            ("tartan", 12, "2 види живої хвої", "Посилання на відео майстер-класу"),
+            ("staryi-babusyn-servis", 10, "2 види живої хвої", "Посилання на відео майстер-класу"),
+        )
+        for slug, count, first_item, last_item in box_item_expectations:
+            spec = next(box for box in BOXES if box["slug"] == slug)
+            row = HomeCollection.objects.get(slug=slug)
+            self.assertEqual(row.box_items_uk, spec["box_items_uk"], slug)
+            self.assertEqual(row.box_items_en, spec["box_items_en"], slug)
+            self.assertEqual(row.box_items_fr, spec["box_items_fr"], slug)
+            with translation.override("uk"):
+                items = row.box_items
+            self.assertEqual(len(items), count, slug)
+            self.assertEqual(items[0], first_item, slug)
+            self.assertEqual(items[-1], last_item, slug)
 
         childhood = Product.objects.get(sku="COL-DYTYNSTVO")
         collection = HomeCollection.objects.get(slug="dytynstvo")

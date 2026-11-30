@@ -15,9 +15,15 @@ from src.content.models import HomeCollection, HomeCollectionImage
 
 STORAGE_DIR = "gestia/2026-11-30"
 
-# slug HomeCollection, sku Product, номери фото. Перше — головне.
+# slug, sku, номери фото; для бароко далі legacy slugs і legacy skus. Перше фото — головне.
 COLLECTIONS = (
-    ("ukrainske-borokko", "COL-BOROKKO", (1, 2, 3, 4, 5, 6, 7)),
+    (
+        "ukrainske-baroko",
+        "COL-BAROKO",
+        (1, 2, 3, 4, 5, 6, 7),
+        ("ukrainske-borokko",),
+        ("COL-BOROKKO",),
+    ),
     ("staryi-babusyn-servis", "COL-STARYI-SERVIS", (8, 9, 10, 11, 12)),
     ("tartan", "COL-TARTAN", (15, 16)),
     ("aromat-khvoi", "COL-AROMAT-KHVOI", (17, 18, 19, 20, 21, 22)),
@@ -57,6 +63,17 @@ def _set_name(instance, field: str, stored_name: str, updates: list[str]) -> Non
     updates.append(field)
 
 
+def _find(model, field: str, primary: str, legacy: tuple[str, ...]):
+    found = model.objects.filter(**{field: primary}).first()
+    if found is not None:
+        return found
+    for key in legacy:
+        found = model.objects.filter(**{field: key}).first()
+        if found is not None:
+            return found
+    return None
+
+
 def _fill_alt(instance, field: str, updates: list[str]) -> None:
     if getattr(instance, field):
         return
@@ -86,13 +103,25 @@ class Command(BaseCommand):
         self.changes = 0
         self._ready: dict[str, str | None] = {}
         with transaction.atomic():
-            for slug, sku, numbers in COLLECTIONS:
-                self._one(src, slug, sku, numbers, dry_run)
+            for row in COLLECTIONS:
+                slug, sku, numbers, *legacy = row
+                legacy_slugs = legacy[0] if legacy else ()
+                legacy_skus = legacy[1] if len(legacy) > 1 else ()
+                self._one(src, slug, sku, numbers, legacy_slugs, legacy_skus, dry_run)
             if dry_run:
                 transaction.set_rollback(True)
         self.stdout.write(f"CHANGES {self.changes}")
 
-    def _one(self, src: Path, slug: str, sku: str, numbers: tuple[int, ...], dry_run: bool) -> None:
+    def _one(
+        self,
+        src: Path,
+        slug: str,
+        sku: str,
+        numbers: tuple[int, ...],
+        legacy_slugs: tuple[str, ...],
+        legacy_skus: tuple[str, ...],
+        dry_run: bool,
+    ) -> None:
         large = self._place(src, _main_filename(numbers[0]), dry_run)
         card = self._place(src, _card_filename(numbers[0]), dry_run)
         small = None
@@ -105,8 +134,8 @@ class Command(BaseCommand):
             stored = self._place(src, _main_filename(number), dry_run)
             if stored:
                 gallery.append((index, stored))
-        self._collection(slug, large, small, gallery)
-        self._product(sku, card)
+        self._collection(slug, legacy_slugs, large, small, gallery)
+        self._product(sku, legacy_skus, card)
 
     def _place(self, src: Path, filename: str, dry_run: bool) -> str | None:
         if filename in self._ready:
@@ -134,8 +163,15 @@ class Command(BaseCommand):
         if saved != stored_name:
             raise CommandError(f"Сховище повернуло {saved} замість {stored_name}")
 
-    def _collection(self, slug: str, large: str | None, small: str | None, gallery: list[tuple[int, str]]) -> None:
-        collection = HomeCollection.objects.filter(slug=slug).first()
+    def _collection(
+        self,
+        slug: str,
+        legacy_slugs: tuple[str, ...],
+        large: str | None,
+        small: str | None,
+        gallery: list[tuple[int, str]],
+    ) -> None:
+        collection = _find(HomeCollection, "slug", slug, legacy_slugs)
         if collection is None:
             self._warn(f"HomeCollection {slug} не знайдено")
             return
@@ -167,8 +203,8 @@ class Command(BaseCommand):
             row.save(update_fields=["image"])
         self._changed(f"UPDATED HomeCollectionImage {collection.slug} {stored}")
 
-    def _product(self, sku: str, card: str | None) -> None:
-        product = Product.objects.filter(sku=sku).first()
+    def _product(self, sku: str, legacy_skus: tuple[str, ...], card: str | None) -> None:
+        product = _find(Product, "sku", sku, legacy_skus)
         if product is None:
             self._warn(f"Product {sku} не знайдено")
             return

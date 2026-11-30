@@ -283,3 +283,34 @@ class AttachCollectionPhotosTests(TestCase):
 
         fourth, _err = self._call()
         self.assertEqual(_changes(fourth), 0)
+
+    def test_legacy_baroko_slug_and_sku_are_found(self):
+        HomeCollection.objects.filter(slug="ukrainske-baroko").update(slug="ukrainske-baroko-held")
+        Product.objects.filter(sku="COL-BAROKO").update(sku="COL-BAROKO-HELD")
+        category = Category.objects.order_by("pk").first()
+        if category is None:
+            category = Category.objects.create(slug="attach-baroko", name_uk="Каталог")
+        product, _created = Product.objects.get_or_create(
+            sku="COL-BOROKKO",
+            defaults={
+                "category": category,
+                "slug": "legacy-baroko",
+                "name_uk": "Бароко",
+                "price_uah": Decimal("1.00"),
+                "price_eur": Decimal("1.00"),
+                "stock_qty": 1,
+            },
+        )
+        collection, _created = HomeCollection.objects.get_or_create(
+            slug="ukrainske-borokko",
+            defaults={"title_uk": "Бароко"},
+        )
+        self._write("gestia_01.webp", (21, 21, 21))
+        self._write("gestia_01_card.webp", (22, 22, 22))
+        self._call()
+        collection.refresh_from_db()
+        product.refresh_from_db()
+        self.assertEqual(
+            (collection.image_large.name, product.card_image.name),
+            (f"{PREFIX}/gestia_01.webp", f"{PREFIX}/gestia_01_card.webp"),
+        )

@@ -98,18 +98,20 @@ class AlignCatalogTotalTests(TestCase):
         self.assertIn("Колекція натхненна естетикою європейського Різдва", tartan.text_uk)
         self.assertIn("The collection draws inspiration", tartan.story_en)
         self.assertEqual(tartan.box_items_uk, "")
-        self.assertEqual(tartan.title_en, "Tartan Collection")
-        self.assertEqual(tartan.title_fr, tartan_spec["name_fr"])
-        self.assertIn("\u00a0", tartan.title_fr)
+        self.assertEqual(tartan.title_en, "Tartan")
+        self.assertEqual(tartan.title_fr, "Tartan")
+        self.assertNotIn("Collection", tartan.title_en)
+        self.assertNotIn("«", tartan.title_fr)
 
         staryi_spec = next(box for box in BOXES if box["sku"] == "COL-STARYI-SERVIS")
         staryi = HomeCollection.objects.get(slug="staryi-babusyn-servis")
-        self.assertEqual(staryi.title_en, "Grandmother’s Old Tableware Collection")
-        self.assertEqual(staryi.title_fr, staryi_spec["name_fr"])
+        self.assertEqual(staryi.title_en, "Grandmother’s Old Tableware")
+        self.assertEqual(staryi.title_fr, "Vieux service de grand-mère")
         self.assertEqual(staryi.text_uk, staryi_spec["text_uk"])
         self.assertEqual(staryi.story_fr, sanitize_rich_html(staryi_spec["text_fr"]))
         self.assertIn("&nbsp;?", staryi.story_fr)
-        self.assertIn("\u00a0", staryi.title_fr)
+        self.assertNotIn("\u00a0", staryi.title_fr)
+        self.assertNotIn("«", staryi.title_fr)
 
         childhood = Product.objects.get(sku="COL-DYTYNSTVO")
         collection = HomeCollection.objects.get(slug="dytynstvo")
@@ -117,10 +119,12 @@ class AlignCatalogTotalTests(TestCase):
         self.assertEqual(childhood.price_uah, kept_uah)
         self.assertEqual(childhood.price_eur, kept_eur)
         self.assertEqual(childhood.name_uk, "Дитинство")
-        self.assertEqual(childhood.name_en, "Childhood Collection")
-        self.assertEqual(childhood.name_fr, collection.title_fr)
-        self.assertEqual(collection.title_en, "Childhood Collection")
-        self.assertIn("\u00a0", collection.title_fr)
+        self.assertEqual(childhood.name_en, "Childhood")
+        self.assertEqual(childhood.name_fr, "Enfance")
+        self.assertEqual(collection.title_en, "Childhood")
+        self.assertEqual(collection.title_fr, "Enfance")
+        self.assertNotIn("Collection", collection.title_en)
+        self.assertNotIn("«", collection.title_fr)
         self.assertEqual(collection.text_uk, COMING_SOON_LABEL)
         self.assertEqual(collection.text_en, COMING_SOON_LABEL)
         self.assertEqual(collection.story_fr, COMING_SOON_FR)
@@ -137,6 +141,9 @@ class AlignCatalogTotalTests(TestCase):
         baroko = HomeCollection.objects.get(slug="ukrainske-baroko")
         self.assertEqual(baroko.product.sku, "COL-BAROKO")
         self.assertEqual(baroko.title_uk, "Українське бароко")
+        self.assertEqual(baroko.title_en, "Ukrainian Baroque")
+        self.assertEqual(baroko.title_fr, "Baroque ukrainien")
+        self.assertIn("The Ukrainian Baroque Collection revives", baroko.text_en)
         self.assertNotIn("борокко", baroko.text_uk)
         self.assertIn("Дідух", baroko.text_uk)
         addon_skus = list(
@@ -167,6 +174,24 @@ class AlignCatalogTotalTests(TestCase):
             .values_list("collection__slug", flat=True)
         )
         self.assertEqual(menu, [box["slug"] for box in BOXES])
+        for spec in BOXES:
+            named = HomeCollection.objects.get(slug=spec["slug"])
+            product = named.product
+            self.assertEqual(product.name_en, spec["name_en"], spec["sku"])
+            self.assertEqual(product.name_fr, spec["name_fr"], spec["sku"])
+            self.assertEqual(product.menu_name_en, "", spec["sku"])
+            self.assertEqual(product.menu_name_fr, "", spec["sku"])
+            self.assertEqual(named.seo_title_en, "")
+            self.assertEqual(named.seo_title_fr, "")
+            self.assertNotIn("Collection", named.title_en)
+            self.assertNotIn("Collection", named.title_fr)
+            item = MenuGroupItem.objects.get(
+                group__title_uk="Святкові бокси",
+                collection=named,
+                is_active=True,
+            )
+            self.assertEqual(item.label_en, spec["name_en"], spec["slug"])
+            self.assertEqual(item.label_fr, spec["name_fr"], spec["slug"])
         self.assertEqual([product.sku for product in home_popular()], [box["sku"] for box in BOXES[:4]])
 
         active_cells = list(

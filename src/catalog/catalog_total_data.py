@@ -1,7 +1,7 @@
 # Тексти й назви каталогу. Описи — дослівна копія розділу «1. Фінальні тексти»
 # gestia_texts_final_2026-11-30.md без службових рядків. Назви доповнень — з
-# gestia_addons_names_2026-11-30.md. У назвах U+00A0 лишається символом.
-# У rich-описах save канонізує його в &nbsp; (так само на вітрині це нерозривний пробіл).
+# gestia_addons_names_2026-11-30.md. Назви колекцій EN/FR без слова Collection і без « ».
+# У rich-описах U+00A0 save канонізує в &nbsp; (на вітрині це нерозривний пробіл).
 
 BAROKO_UK = 'Здавна в українських родинах Різдво починалося з особливих приготувань. Дім наповнювався не тільки ароматом хвої та святкових страв, а й ароматом зрілого колосся. Почесне місце на столі займав Дідух — символ памʼяті про предків, добробуту та єдності роду.\n\nКолекція «Українське бароко» відроджує традиційне українське святкування Різдва за часів козацької доби та переосмислює його в сучасному мистецтві сервірування.'
 
@@ -137,8 +137,8 @@ BOXES = (
         "legacy_skus": ('COL-BOROKKO',),
         "legacy_slugs": ('ukrainske-borokko',),
         "name_uk": 'Українське бароко',
-        "name_en": 'Ukrainian Baroque Collection',
-        "name_fr": 'Collection «\xa0Baroque ukrainien\xa0»',
+        "name_en": 'Ukrainian Baroque',
+        "name_fr": 'Baroque ukrainien',
         "price_uah": '4999.00',
         "price_eur": '100.00',
         "sort": 1,
@@ -154,8 +154,8 @@ BOXES = (
         "sku": 'COL-STARYI-SERVIS',
         "slug": 'staryi-babusyn-servis',
         "name_uk": 'Старий бабусин сервіз',
-        "name_en": 'Grandmother’s Old Tableware Collection',
-        "name_fr": 'Collection «\xa0Vieux service de grand-mère\xa0»',
+        "name_en": 'Grandmother’s Old Tableware',
+        "name_fr": 'Vieux service de grand-mère',
         "price_uah": '3999.00',
         "price_eur": '80.00',
         "sort": 2,
@@ -171,8 +171,8 @@ BOXES = (
         "sku": 'COL-TARTAN',
         "slug": 'tartan',
         "name_uk": 'Тартан',
-        "name_en": 'Tartan Collection',
-        "name_fr": 'Collection «\xa0Tartan\xa0»',
+        "name_en": 'Tartan',
+        "name_fr": 'Tartan',
         "price_uah": '5800.00',
         "price_eur": '120.00',
         "sort": 3,
@@ -188,8 +188,8 @@ BOXES = (
         "sku": 'COL-AROMAT-KHVOI',
         "slug": 'aromat-khvoi',
         "name_uk": 'Аромат хвої',
-        "name_en": 'Scent of Pine Needles Collection',
-        "name_fr": 'Collection «\xa0Parfum d’aiguilles de pin\xa0»',
+        "name_en": 'Scent of Pine Needles',
+        "name_fr": 'Parfum d’aiguilles de pin',
         "price_uah": '6800.00',
         "price_eur": '140.00',
         "sort": 4,
@@ -205,8 +205,8 @@ BOXES = (
         "sku": 'COL-DYTYNSTVO',
         "slug": 'dytynstvo',
         "name_uk": 'Дитинство',
-        "name_en": 'Childhood Collection',
-        "name_fr": 'Collection «\xa0Enfance\xa0»',
+        "name_en": 'Childhood',
+        "name_fr": 'Enfance',
         "price_uah": None,
         "price_eur": None,
         "sort": 5,

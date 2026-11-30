@@ -1,20 +1,29 @@
+import tempfile
 from decimal import Decimal
-from io import StringIO
+from io import BytesIO, StringIO
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
+from PIL import Image
 
 from src.catalog.catalog_total_data import ADDONS, BOXES, COMING_SOON_FR, COMING_SOON_LABEL
 from src.core.html_sanitize import sanitize_rich_html
 from src.catalog.menu_filters import ACCESSORY_SKUS
-from src.catalog.models import CatalogCell, Category, Product
+from src.catalog.models import CatalogCell, Category, Product, ProductImage
 from src.commerce.cart import lines
 from src.content.home_slots import home_popular
 from src.content.models import HomeCollection
 from src.content.models_menu import MenuGroupItem
-from src.content.views import _home_collections
+from src.content.views import _collection_addons, _home_collections
+
+
+def _png(name):
+    raw = BytesIO()
+    Image.new("RGB", (4, 4), (12, 34, 56)).save(raw, format="PNG")
+    return SimpleUploadedFile(name, raw.getvalue(), content_type="image/png")
 
 
 def _changes(output):
@@ -97,7 +106,7 @@ class AlignCatalogTotalTests(TestCase):
         self.assertEqual(tartan.text_uk, tartan_spec["text_uk"])
         self.assertIn("Колекція натхненна естетикою європейського Різдва", tartan.text_uk)
         self.assertIn("The collection draws inspiration", tartan.story_en)
-        self.assertEqual(tartan.box_items_uk, "")
+        self.assertEqual(tartan.box_items_uk, tartan_spec["box_items_uk"])
         self.assertEqual(tartan.title_en, "Tartan")
         self.assertEqual(tartan.title_fr, "Tartan")
         self.assertNotIn("Collection", tartan.title_en)
@@ -112,6 +121,24 @@ class AlignCatalogTotalTests(TestCase):
         self.assertIn("&nbsp;?", staryi.story_fr)
         self.assertNotIn("\u00a0", staryi.title_fr)
         self.assertNotIn("«", staryi.title_fr)
+
+        box_item_expectations = (
+            ("ukrainske-baroko", 7, "Ваза з покутської кераміки", "Посилання на відео майстер-класу"),
+            ("aromat-khvoi", 8, "Керамічне кашпо", "Посилання на відео майстер-класу"),
+            ("tartan", 12, "2 види живої хвої", "Посилання на відео майстер-класу"),
+            ("staryi-babusyn-servis", 10, "2 види живої хвої", "Посилання на відео майстер-класу"),
+        )
+        for slug, count, first_item, last_item in box_item_expectations:
+            spec = next(box for box in BOXES if box["slug"] == slug)
+            row = HomeCollection.objects.get(slug=slug)
+            self.assertEqual(row.box_items_uk, spec["box_items_uk"], slug)
+            self.assertEqual(row.box_items_en, spec["box_items_en"], slug)
+            self.assertEqual(row.box_items_fr, spec["box_items_fr"], slug)
+            with translation.override("uk"):
+                items = row.box_items
+            self.assertEqual(len(items), count, slug)
+            self.assertEqual(items[0], first_item, slug)
+            self.assertEqual(items[-1], last_item, slug)
 
         childhood = Product.objects.get(sku="COL-DYTYNSTVO")
         collection = HomeCollection.objects.get(slug="dytynstvo")
@@ -151,7 +178,7 @@ class AlignCatalogTotalTests(TestCase):
             .order_by("id")
             .values_list("product__sku", flat=True)
         )
-        self.assertEqual(addon_skus, ["ADD-DIDUKH", "ADD-HOLDERS-EXTRA", "ADD-NAPKIN"])
+        self.assertEqual(addon_skus, ["ADD-HOLDERS-EXTRA", "ADD-NAPKIN", "ADD-DIDUKH"])
         for spec in ADDONS:
             addon = Product.objects.get(sku=spec["sku"])
             self.assertEqual(addon.name_uk, spec["name_uk"], spec["sku"])
@@ -295,3 +322,106 @@ class AlignCatalogTotalTests(TestCase):
         self.assertContains(page, "Серветки коричневі 35 см, 4 шт.")
         self.assertNotContains(page, "входить у сет")
         self.assertNotContains(page, "включено")
+
+    def test_baroko_addon_order_names_and_didukh_photos_survive_align(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        media = override_settings(MEDIA_ROOT=tmp.name)
+        media.enable()
+        self.addCleanup(media.disable)
+
+        category = Category.objects.get(slug="kolektsiini-dodatky")
+        didukh = Product.objects.create(
+            category=category,
+            sku="ADD-DIDUKH",
+            slug="didukh-z-pshenytsi",
+            name_uk="Дідух",
+            price_uah=Decimal("850.00"),
+            price_eur=Decimal("17.00"),
+            stock_qty=99,
+        )
+        didukh.card_image = _png("didukh-card.png")
+        didukh.save()
+        gallery = ProductImage.objects.create(
+            product=didukh,
+            image=_png("didukh-gallery.png"),
+            sort=1,
+        )
+        card_name = didukh.card_image.name
+        gallery_name = gallery.image.name
+        self.assertTrue(card_name)
+        self.assertTrue(gallery_name)
+
+        holders = Product.objects.get(sku="ADD-HOLDERS-EXTRA")
+        napkin = Product.objects.get(sku="ADD-NAPKIN")
+        self.assertEqual(holders.slug, "addon-pidsvichnyky-extra")
+        collection = HomeCollection.objects.create(
+            slug="ukrainske-baroko",
+            title_uk="Українське бароко",
+            sort=1,
+        )
+        through = collection.addons.through
+        through.objects.bulk_create(
+            [
+                through(homecollection_id=collection.pk, product_id=product.pk)
+                for product in (didukh, holders, napkin)
+            ]
+        )
+        before = list(
+            through.objects.filter(homecollection_id=collection.pk)
+            .order_by("id")
+            .values_list("product__sku", flat=True)
+        )
+        self.assertEqual(before, ["ADD-DIDUKH", "ADD-HOLDERS-EXTRA", "ADD-NAPKIN"])
+
+        call_command("align_catalog_total", stdout=StringIO())
+        expected = ["ADD-HOLDERS-EXTRA", "ADD-NAPKIN", "ADD-DIDUKH"]
+        baroko = HomeCollection.objects.get(slug="ukrainske-baroko")
+        order = list(
+            baroko.addons.through.objects.filter(homecollection_id=baroko.pk)
+            .order_by("id")
+            .values_list("product__sku", flat=True)
+        )
+        self.assertEqual(order, expected)
+        self.assertEqual([item.sku for item in _collection_addons(baroko)], expected)
+
+        holders.refresh_from_db()
+        self.assertEqual(
+            holders.name_uk,
+            "Набір з 2 додаткових підсвічників з покутської кераміки, 2 свічок і крученого снопа",
+        )
+        self.assertEqual(
+            holders.name_en,
+            "Set of 2 Pokuttia Ceramic Candle Holders, 2 Candles and a Twisted Sheaf",
+        )
+        self.assertEqual(
+            holders.name_fr,
+            "Lot de 2 bougeoirs en céramique de Pokouttia, 2 bougies et une gerbe torsadée",
+        )
+        self.assertEqual(holders.price_uah, Decimal("1500.00"))
+        self.assertEqual(holders.price_eur, Decimal("30.00"))
+        self.assertEqual(holders.slug, "addon-pidsvichnyky-extra")
+        self.assertEqual(holders.description_uk, "")
+
+        didukh.refresh_from_db()
+        gallery.refresh_from_db()
+        self.assertEqual(didukh.card_image.name, card_name)
+        self.assertEqual(gallery.image.name, gallery_name)
+        self.assertEqual(gallery.product_id, didukh.pk)
+        self.assertEqual(ProductImage.objects.filter(product=didukh).count(), 1)
+
+        second = StringIO()
+        call_command("align_catalog_total", stdout=second)
+        self.assertEqual(_changes(second.getvalue()), 0)
+        self.assertNotIn("addons", second.getvalue())
+        baroko = HomeCollection.objects.get(slug="ukrainske-baroko")
+        order_again = list(
+            baroko.addons.through.objects.filter(homecollection_id=baroko.pk)
+            .order_by("id")
+            .values_list("product__sku", flat=True)
+        )
+        self.assertEqual(order_again, expected)
+        didukh.refresh_from_db()
+        gallery.refresh_from_db()
+        self.assertEqual(didukh.card_image.name, card_name)
+        self.assertEqual(gallery.image.name, gallery_name)

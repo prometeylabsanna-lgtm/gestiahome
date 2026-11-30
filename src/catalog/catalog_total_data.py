@@ -128,9 +128,9 @@ ADDONS = (
     {
         "sku": 'ADD-HOLDERS-EXTRA',
         "slug": 'addon-pidsvichnyky-extra',
-        "name_uk": 'Набір з 2 додаткових підсвічників з покутської кераміки, 2 свічок і 2 кручених купок рафії',
-        "name_en": 'Set of 2 Pokuttia Ceramic Candle Holders, 2 Candles and 2 Twisted Raffia Bundles',
-        "name_fr": 'Lot de 2 bougeoirs en céramique de Pokouttia, 2 bougies et 2 torsades de raphia',
+        "name_uk": 'Набір з 2 додаткових підсвічників з покутської кераміки, 2 свічок і крученого снопа',
+        "name_en": 'Set of 2 Pokuttia Ceramic Candle Holders, 2 Candles and a Twisted Sheaf',
+        "name_fr": 'Lot de 2 bougeoirs en céramique de Pokouttia, 2 bougies et une gerbe torsadée',
         "price_uah": '1500.00',
         "price_eur": '30.00',
     },
@@ -190,6 +190,177 @@ ADDONS = (
     },
 )
 
+BAROKO_BOX_UK = '\n'.join(
+    (
+        'Ваза з покутської кераміки',
+        '2 зелені свічки 35 см',
+        '2 підставки під свічки',
+        '2 види живої хвої',
+        'Коса та 2–3 кручені снопи',
+        'Всі необхідні технічні матеріали',
+        'Посилання на відео майстер-класу',
+    )
+)
+
+BAROKO_BOX_EN = '\n'.join(
+    (
+        'Pokuttia ceramic vase',
+        '2 green candles, 35 cm',
+        '2 candle stands',
+        '2 types of fresh evergreens',
+        'A braid and 2–3 twisted sheaves',
+        'All the necessary technical materials',
+        'A link to the masterclass video',
+    )
+)
+
+BAROKO_BOX_FR = '\n'.join(
+    (
+        'Vase en céramique de Pokouttia',
+        '2 bougies vertes de 35 cm',
+        '2 supports pour bougies',
+        '2 essences de conifères frais',
+        'Une tresse et 2 à 3 gerbes torsadées',
+        'Tout le matériel technique nécessaire',
+        'Lien vers la vidéo de l’atelier',
+    )
+)
+
+AROMAT_BOX_UK = '\n'.join(
+    (
+        'Керамічне кашпо',
+        '3 види живої хвої',
+        '1 гілка араукарії (сосни з Австралії)',
+        '2 зелені свічки та 2 підставки під свічки',
+        '7–9 шишок',
+        '2 коричнево-золоті іграшки',
+        'Всі необхідні технічні матеріали',
+        'Посилання на відео майстер-класу',
+    )
+)
+
+AROMAT_BOX_EN = '\n'.join(
+    (
+        'Ceramic planter',
+        '3 types of fresh evergreens',
+        '1 araucaria branch (an Australian pine)',
+        '2 green candles and 2 candle stands',
+        '7–9 pine cones',
+        '2 brown-and-gold ornaments',
+        'All the necessary technical materials',
+        'A link to the masterclass video',
+    )
+)
+
+AROMAT_BOX_FR = '\n'.join(
+    (
+        'Cache-pot en céramique',
+        '3 essences de conifères frais',
+        '1 branche d’araucaria (pin d’Australie)',
+        '2 bougies vertes et 2 supports pour bougies',
+        '7 à 9 pommes de pin',
+        '2 décorations marron et or',
+        'Tout le matériel technique nécessaire',
+        'Lien vers la vidéo de l’atelier',
+    )
+)
+
+TARTAN_BOX_UK = '\n'.join(
+    (
+        '2 види живої хвої',
+        '2 гілки ілексу (червоні ягоди)',
+        '3 червоні свічки та 3 підставки під свічки',
+        '2 різдвяні олені',
+        '3 оксамитові банти',
+        '1 іграшка «золотий подарунок»',
+        '5 оксамитових синіх іграшок',
+        '5–7 золотих іграшок',
+        '5–7 шишок',
+        'Зелена підставка',
+        'Всі необхідні технічні матеріали',
+        'Посилання на відео майстер-класу',
+    )
+)
+
+TARTAN_BOX_EN = '\n'.join(
+    (
+        '2 types of fresh evergreens',
+        '2 ilex branches (red berries)',
+        '3 red candles and 3 candle stands',
+        '2 Christmas reindeer',
+        '3 velvet bows',
+        '1 “golden gift” ornament',
+        '5 blue velvet ornaments',
+        '5–7 gold ornaments',
+        '5–7 pine cones',
+        'Green base',
+        'All the necessary technical materials',
+        'A link to the masterclass video',
+    )
+)
+
+TARTAN_BOX_FR = '\n'.join(
+    (
+        '2 essences de conifères frais',
+        '2 branches d’ilex (baies rouges)',
+        '3 bougies rouges et 3 supports pour bougies',
+        '2 rennes de Noël',
+        '3 nœuds en velours',
+        '1 décoration «\xa0cadeau doré\xa0»',
+        '5 décorations bleues en velours',
+        '5 à 7 décorations dorées',
+        '5 à 7 pommes de pin',
+        'Socle vert',
+        'Tout le matériel technique nécessaire',
+        'Lien vers la vidéo de l’atelier',
+    )
+)
+
+STARYI_BOX_UK = '\n'.join(
+    (
+        '2 види живої хвої',
+        '1 декоративна палка',
+        'Срібна фруктовниця',
+        '2 білі свічки та 2 білі підставки під свічки',
+        '2 скляні іграшки',
+        '9 бурульок',
+        '7 срібних іграшок',
+        '5–7 шишок',
+        'Всі необхідні технічні матеріали',
+        'Посилання на відео майстер-класу',
+    )
+)
+
+STARYI_BOX_EN = '\n'.join(
+    (
+        '2 types of fresh evergreens',
+        '1 decorative stick',
+        'Silver fruit bowl',
+        '2 white candles and 2 white candle stands',
+        '2 glass ornaments',
+        '9 icicles',
+        '7 silver ornaments',
+        '5–7 pine cones',
+        'All the necessary technical materials',
+        'A link to the masterclass video',
+    )
+)
+
+STARYI_BOX_FR = '\n'.join(
+    (
+        '2 essences de conifères frais',
+        '1 bâton décoratif',
+        'Coupe à fruits argentée',
+        '2 bougies blanches et 2 supports blancs pour bougies',
+        '2 décorations en verre',
+        '9 glaçons décoratifs',
+        '7 décorations argentées',
+        '5 à 7 pommes de pin',
+        'Tout le matériel technique nécessaire',
+        'Lien vers la vidéo de l’atelier',
+    )
+)
+
 BOXES = (
     {
         "sku": 'COL-BAROKO',
@@ -208,7 +379,10 @@ BOXES = (
         "text_uk": BAROKO_UK,
         "text_en": BAROKO_EN,
         "text_fr": BAROKO_FR,
-        "addons": ('ADD-DIDUKH', 'ADD-HOLDERS-EXTRA', 'ADD-NAPKIN'),
+        "box_items_uk": BAROKO_BOX_UK,
+        "box_items_en": BAROKO_BOX_EN,
+        "box_items_fr": BAROKO_BOX_FR,
+        "addons": ('ADD-HOLDERS-EXTRA', 'ADD-NAPKIN', 'ADD-DIDUKH'),
     },
     {
         "sku": 'COL-STARYI-SERVIS',
@@ -225,6 +399,9 @@ BOXES = (
         "text_uk": STARYI_UK,
         "text_en": STARYI_EN,
         "text_fr": STARYI_FR,
+        "box_items_uk": STARYI_BOX_UK,
+        "box_items_en": STARYI_BOX_EN,
+        "box_items_fr": STARYI_BOX_FR,
         "addons": ('ADD-HOLDERS-2', 'ADD-RINGS'),
     },
     {
@@ -242,6 +419,9 @@ BOXES = (
         "text_uk": TARTAN_UK,
         "text_en": TARTAN_EN,
         "text_fr": TARTAN_FR,
+        "box_items_uk": TARTAN_BOX_UK,
+        "box_items_en": TARTAN_BOX_EN,
+        "box_items_fr": TARTAN_BOX_FR,
         "addons": ('ADD-NAPKIN-PLAID', 'ADD-RINGS-GOLD'),
     },
     {
@@ -259,6 +439,9 @@ BOXES = (
         "text_uk": AROMAT_UK,
         "text_en": AROMAT_EN,
         "text_fr": AROMAT_FR,
+        "box_items_uk": AROMAT_BOX_UK,
+        "box_items_en": AROMAT_BOX_EN,
+        "box_items_fr": AROMAT_BOX_FR,
         "addons": ('ADD-HOLDERS', 'ADD-NAPKIN', 'ADD-RINGS-GOLD'),
     },
     {
@@ -276,6 +459,9 @@ BOXES = (
         "text_uk": COMING_SOON_LABEL,
         "text_en": COMING_SOON_LABEL,
         "text_fr": COMING_SOON_FR,
+        "box_items_uk": "",
+        "box_items_en": "",
+        "box_items_fr": "",
         "addons": (),
     },
 )

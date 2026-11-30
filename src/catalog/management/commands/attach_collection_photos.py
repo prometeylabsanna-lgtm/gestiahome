@@ -29,6 +29,9 @@ COLLECTIONS = (
     ("aromat-khvoi", "COL-AROMAT-KHVOI", (17, 18, 19, 20, 21, 22)),
 )
 
+# sku, slug, файл картки. Товар має вже існувати.
+ADDON_PHOTOS = (("ADD-DIDUKH", "didukh-z-pshenytsi", "addon_didukh_card.webp"),)
+
 
 def _main_filename(number: int) -> str:
     return f"gestia_{number:02d}.webp"
@@ -108,6 +111,8 @@ class Command(BaseCommand):
                 legacy_slugs = legacy[0] if legacy else ()
                 legacy_skus = legacy[1] if len(legacy) > 1 else ()
                 self._one(src, slug, sku, numbers, legacy_slugs, legacy_skus, dry_run)
+            for sku, slug, filename in ADDON_PHOTOS:
+                self._addon(src, sku, slug, filename, dry_run)
             if dry_run:
                 transaction.set_rollback(True)
         self.stdout.write(f"CHANGES {self.changes}")
@@ -223,6 +228,23 @@ class Command(BaseCommand):
                 continue
             cell.save(update_fields=cell_updates)
             self._changed(f"UPDATED CatalogCell {cell.pk} image")
+
+    def _addon(self, src: Path, sku: str, slug: str, filename: str, dry_run: bool) -> None:
+        stored = self._place(src, filename, dry_run)
+        if not stored:
+            return
+        product = Product.objects.filter(sku=sku).first()
+        if product is None:
+            product = Product.objects.filter(slug=slug).first()
+        if product is None:
+            self._warn(f"Product {sku} не знайдено")
+            return
+        updates: list[str] = []
+        _set_name(product, "card_image", stored, updates)
+        if not updates:
+            return
+        product.save(update_fields=updates)
+        self._changed(f"UPDATED Product {sku} card_image")
 
     def _warn(self, message: str) -> None:
         self.stderr.write(self.style.WARNING(f"WARNING {message}"))

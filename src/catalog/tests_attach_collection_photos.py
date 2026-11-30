@@ -314,3 +314,25 @@ class AttachCollectionPhotosTests(TestCase):
             (collection.image_large.name, product.card_image.name),
             (f"{PREFIX}/gestia_01.webp", f"{PREFIX}/gestia_01_card.webp"),
         )
+
+    def test_addon_didukh_card_image_second_run_is_clean(self):
+        category = Category.objects.order_by("pk").first()
+        if category is None:
+            category = Category.objects.create(slug="attach-addon", name_uk="Каталог")
+        product, _created = Product.objects.get_or_create(
+            sku="ADD-DIDUKH",
+            defaults={
+                "category": category,
+                "slug": "didukh-z-pshenytsi",
+                "name_uk": "Дідух з пшениці",
+                "price_uah": Decimal("1.00"),
+                "price_eur": Decimal("1.00"),
+                "stock_qty": 1,
+            },
+        )
+        self._write("addon_didukh_card.webp", (30, 11, 30))
+        self._call()
+        product.refresh_from_db()
+        self.assertEqual(product.card_image.name, f"{PREFIX}/addon_didukh_card.webp")
+        again, _err = self._call()
+        self.assertEqual(_changes(again), 0)

@@ -16,7 +16,7 @@ ACCESSORY_KEYS = {
 ACCESSORY_SKUS = {
     "pidsvichnyky": ("ADD-HOLDERS", "ADD-HOLDERS-2", "ADD-HOLDERS-EXTRA"),
     "servetky": ("ADD-NAPKIN", "ADD-NAPKIN-PLAID"),
-    "kiltsia": ("ADD-RINGS",),
+    "kiltsia": ("ADD-RINGS", "ADD-RINGS-GOLD"),
 }
 
 

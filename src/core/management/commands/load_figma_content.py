@@ -70,6 +70,12 @@ class Command(BaseCommand):
         self._settings()
         self._clear_demo_pages()
         self._fill_english()
+        from django.db import transaction
+
+        from src.catalog.catalog_total import align_catalog
+
+        with transaction.atomic():
+            align_catalog(self.stdout)
         seed = Path(settings.MEDIA_ROOT) / "seed"
         if seed.exists():
             shutil.rmtree(seed)

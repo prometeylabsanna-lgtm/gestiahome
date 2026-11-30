@@ -19,7 +19,7 @@ class MediaOnlyBlockAdmin(KeyedBlockAdmin):
     image_hints = MEDIA_HINTS
     tiny_fields = ()
     fieldsets = language_tabs(
-        uk_fields=("media_kind", "image", "video", "poster"),
+        uk_fields=("image", "video", "poster"),
         en_fields=(),
     )
 

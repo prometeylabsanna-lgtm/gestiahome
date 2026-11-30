@@ -14,10 +14,9 @@ from src.content.models_menu import MenuGroup, MenuGroupItem
 class CollectionPageTests(TestCase):
     def setUp(self):
         translation.activate("uk")
-        self.category = Category.objects.create(
+        self.category, _ = Category.objects.get_or_create(
             slug="svyatkovi-boksy",
-            name_uk="Святкові бокси",
-            is_active=True,
+            defaults={"name_uk": "Святкові бокси", "is_active": True},
         )
         self.product = Product.objects.create(
             category=self.category,

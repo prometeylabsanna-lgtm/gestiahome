@@ -85,6 +85,11 @@ CATEGORY_NAMES = {
     "tekstyl": "Textiles",
     "vazy-ta-kashpo": "Vases et cache-pots",
     "kolektsiini-dodatky": "Compléments de collections",
+    "svyatkovi-boksy": "Coffrets de fête",
+    "stolovi-aksesuary": "Accessoires de table",
+    "pidsvichnyky": "Bougeoirs",
+    "servetky": "Serviettes",
+    "kiltsia": "Ronds de serviette",
 }
 
 SET_NAMES = {"velykodni": "Pâques"}

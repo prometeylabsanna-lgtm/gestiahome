@@ -45,6 +45,11 @@ COL_SLUG = (
 BOX_ITEMS = "Один пункт у рядку. Порожній список ховає блок складу боксу."
 IMAGE_LARGE = "Високе фото картки на головній і перший кадр галереї. Краще вертикальне. JPG або PNG."
 IMAGE_SMALL = "Менше фото поруч на головній, майже квадрат. Якщо порожньо — місце лишається порожнім."
+COL_PAGE = (
+    "Увімкнено — цей товар має сторінку колекції з ціною і кошиком, "
+    "картку на головній і адресу /kolektsiia/…. "
+    "Вимкнено — звичайна картка товару."
+)
 COL_PRODUCT = (
     "Товар, який купують із цієї сторінки: ціна, кошик і обране. "
     "Якщо порожньо — лишається перегляд без кнопки кошика."
@@ -71,7 +76,19 @@ MENU_COLLECTION = (
     "Якщо обидва порожні — пункт веде в каталог."
 )
 SLUG_AUTO = "Якщо порожньо — складеться з назви. Після збереження адресу змінити не можна."
-CATEGORY_PARENT = "Порожньо — це розділ верхнього рівня. Інакше категорія вкладена в обрану."
+CATEGORY_PARENT = (
+    "У якому розділі меню з’явиться цей пункт. "
+    "Як «Серветки» всередині «Столові аксесуари»."
+)
+CATEGORY_ACTIVE = (
+    "Увімкнено і є товари — пункт з’являється в меню шапки, "
+    "фільтрі каталогу і підвалі."
+)
+CATEGORY_PRODUCT = (
+    "Розділ меню шапки і фільтру каталогу. "
+    "Якщо є підкатегорії — вони відкриваються поруч при наведенні; "
+    "на телефоні натисніть стрілку."
+)
 MENU_FEATURED = "Підкреслює назву в підвалі. На меню каталогу не впливає."
 CATEGORY_MEDIA = "На сайті зараз не показуються."
 PRICE = "Гривня — для України, євро — для міжнародної доставки. Обидві ціни обов’язкові."
@@ -82,7 +99,6 @@ STOCK_QTY = (
 IS_SALE = "На сайті позначка акції не з’являється. Поле потрібне лише для фільтра в цьому списку."
 IS_POPULAR = "Список на головній задається в розділі «Популярні товари». Цей прапорець оновлюється звідти."
 CARD_FRAME = "На поточному каталозі вигляд картки не змінюють."
-CARD_IMAGE = "Фото в каталозі, на головній і в меню. Якщо порожньо — береться перше фото галереї."
 IS_FILTERABLE = "Вимкнено — значення немає серед фільтрів каталогу."
 SHOW_ON_PDP = "Вимкнено — підпис не показується під назвою на сторінці товару."
 GROUP_SLUG = "Латиницею, без пробілів. За цим ім’ям працює фільтр. Після збереження змінити не можна."
@@ -150,6 +166,7 @@ COLLECTION_HINTS = _merge(
         "product": COL_PRODUCT,
         "addons": COL_ADDONS,
         "category": COL_CATEGORY,
+        "col_page": COL_PAGE,
     },
     tri("label", COL_LABEL),
     tri("title", COL_TITLE),
@@ -176,18 +193,21 @@ LEGAL_HINTS = _merge(tri("body", LEGAL_BODY), {"updated_on": LEGAL_DATE})
 MENU_ITEM_HINTS = {"collection": MENU_COLLECTION}
 CATEGORY_HINTS = {
     "parent": CATEGORY_PARENT,
-    "menu_featured": MENU_FEATURED,
+    "is_active": CATEGORY_ACTIVE,
     "media_kind": CATEGORY_MEDIA,
 }
 PRODUCT_HINTS = {
+    "category": CATEGORY_PRODUCT,
     "price_uah": PRICE,
     "price_eur": PRICE,
     "stock_qty": STOCK_QTY,
-    "is_sale": IS_SALE,
     "is_popular": IS_POPULAR,
     "card_crop": CARD_FRAME,
     "name_width": CARD_FRAME,
-    "card_image": CARD_IMAGE,
+    "col_page": COL_PAGE,
+    "col_image_large": IMAGE_LARGE,
+    "col_image_small": IMAGE_SMALL,
+    "col_addons": COL_ADDONS,
 }
 ATTRIBUTE_HINTS = {
     "is_filterable": IS_FILTERABLE,

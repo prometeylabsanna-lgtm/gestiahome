@@ -15,6 +15,7 @@ from src.catalog.models import (
     ProductSet,
 )
 from src.catalog.selectors import filter_catalog, parse_catalog_filters
+from src.content.models import HomeCollection
 
 
 class FacetTests(TestCase):
@@ -465,6 +466,15 @@ class MenuNameEnTests(TestCase):
         self.assertEqual(blank.menu_name_en, "")
 
     def test_english_menu_shows_product_name_en(self):
+        HomeCollection.objects.create(
+            title_uk="Бокс «Різдвяний Шишки»",
+            title_en="Christmas box «Pine Cones»",
+            slug="cones-menu",
+            product=self.cones,
+            category=self.category,
+            is_active=True,
+            sort=1,
+        )
         page = self.client.get("/en/")
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, "Christmas box «Pine Cones»")

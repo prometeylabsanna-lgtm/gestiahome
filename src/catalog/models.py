@@ -15,12 +15,12 @@ from src.core.utils import localized
 class Category(MediaChoice, TimeStampedModel):
     parent = models.ForeignKey(
         "self",
-        verbose_name="Батьківська категорія",
+        verbose_name="Розділ меню",
         null=True,
         blank=True,
         related_name="children",
         on_delete=models.CASCADE,
-        limit_choices_to=~models.Q(slug="kolektsiini-dodatky"),
+        limit_choices_to=models.Q(parent__isnull=True) & ~models.Q(slug="kolektsiini-dodatky"),
     )
     slug = models.SlugField("Слаг", max_length=80, unique=True)
     name_uk = models.CharField("Назва", max_length=160)
@@ -84,12 +84,16 @@ class Category(MediaChoice, TimeStampedModel):
 
     class Meta:
         ordering = ["sort", "name_uk"]
-        verbose_name = "Категорія"
-        verbose_name_plural = "Категорії"
+        verbose_name = "Розділ меню"
+        verbose_name_plural = "Розділи меню"
         indexes = [models.Index(fields=["is_active", "sort"])]
 
     def __str__(self):
-        return self.name_uk
+        name = self.name_uk or self.slug
+        parent = getattr(self, "parent", None)
+        if parent is not None:
+            return f"{parent.name_uk} → {name}"
+        return name
 
     def save(self, *args, **kwargs):
         slug_set = ensure_new_slug(self)
@@ -386,48 +390,64 @@ class Product(MediaChoice, TimeStampedModel):
 
         return storefront_url(self)
 
-    @property
-    def cover(self):
+    def _gallery(self):
         cached = getattr(self, "_prefetched_objects_cache", {})
         if "images" in cached:
-            images = list(cached["images"])
-            return images[0] if images else None
-        return self.images.order_by("sort", "id").first()
+            return sorted(cached["images"], key=lambda row: (row.sort, row.pk or 0))
+        return list(self.images.order_by("sort", "id"))
+
+    def _image_for(self, flag):
+        for image in self._gallery():
+            if getattr(image, flag, False):
+                return image
+        return self.cover
+
+    @property
+    def cover(self):
+        images = self._gallery()
+        return images[0] if images else None
 
     @property
     def card_photo_url(self):
         if self.is_coming_soon:
             return ""
+        cover = self.cover
+        if cover is not None:
+            if cover.image:
+                return cover.image.url
+            return cover.poster_src
         if self.card_image:
             return self.card_image.url
-        if self.shows_video and self.poster_src:
-            return self.poster_src
-        cover = self.cover
-        if cover is None:
-            return ""
-        if cover.image:
-            return cover.image.url
-        return cover.poster_src
+        return ""
 
     @property
     def shows_card_video(self):
         if self.is_coming_soon:
             return False
-        if self.shows_video:
-            return True
-        if self.card_image:
-            return False
         cover = self.cover
         return bool(cover and cover.shows_video)
 
+    def _legacy_card(self):
+        return self if self.card_image else None
+
     @property
     def card_media(self):
-        """Медіа для картки: власне відео/фото або cover з галереї."""
+        """Перше фото товару — каталог, кошик, обране."""
         if self.is_coming_soon:
             return None
-        if self.shows_video or self.card_image:
-            return self
-        return self.cover
+        return self.cover or self._legacy_card()
+
+    @property
+    def home_media(self):
+        if self.is_coming_soon:
+            return None
+        return self._image_for("show_on_home") or self._legacy_card()
+
+    @property
+    def menu_media(self):
+        if self.is_coming_soon:
+            return None
+        return self._image_for("show_in_menu") or self._legacy_card()
 
 
 class CatalogCell(models.Model):
@@ -539,6 +559,7 @@ class ProductImage(MediaChoice):
         upload_to="products/",
         blank=True,
         validators=[IMAGE_VALIDATOR],
+        help_text="Перше в списку — картка в каталозі, кошику й обраному.",
     )
     video = models.FileField(
         "Відео",
@@ -548,6 +569,16 @@ class ProductImage(MediaChoice):
         help_text="MP4 або WEBM.",
     )
     sort = models.PositiveIntegerField("Порядок", default=0)
+    show_on_home = models.BooleanField(
+        "На головній",
+        default=False,
+        help_text="Це фото в блоці популярних на головній.",
+    )
+    show_in_menu = models.BooleanField(
+        "У меню",
+        default=False,
+        help_text="Це фото в картках меню шапки.",
+    )
     frame_height = models.DecimalField("Висота кадру, %", max_digits=6, decimal_places=2, default=Decimal("100"))
     frame_top = models.DecimalField("Зсув кадру, %", max_digits=6, decimal_places=2, default=Decimal("0"))
 

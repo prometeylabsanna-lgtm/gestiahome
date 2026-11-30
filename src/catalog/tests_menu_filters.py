@@ -1,7 +1,9 @@
+from decimal import Decimal
+
 from django.http import QueryDict
 from django.test import TestCase
 
-from src.catalog.models import Product
+from src.catalog.models import Category, Product
 from src.catalog.selectors import filter_catalog, parse_catalog_filters
 
 
@@ -21,26 +23,27 @@ class SearchSuggestTests(TestCase):
 class UkrainianSearchTests(TestCase):
     def test_header_query_finds_tartan_ignoring_case(self):
         page = self.client.get("/katalog/?q=тартан")
-        self.assertContains(page, "Бокс «Тартан»")
-        self.assertNotContains(page, "Бокс «Квітка-душа»")
+        results = page.content.decode().split('id="catalog-results"', 1)[-1]
+        self.assertIn("Бокс «Тартан»", results)
+        self.assertNotIn("Бокс «Квітка-душа»", results)
 
         upper = self.client.get("/katalog/?q=ТАРТАН")
-        self.assertContains(upper, "Бокс «Тартан»")
+        upper_results = upper.content.decode().split('id="catalog-results"', 1)[-1]
+        self.assertIn("Бокс «Тартан»", upper_results)
 
 
 class MenuCatalogFilterTests(TestCase):
     def test_facet_uses_header_menu(self):
         page = self.client.get("/katalog/")
         self.assertContains(page, "Святкові бокси")
-        self.assertContains(page, "«Квітка-душа»")
         self.assertContains(page, "Столові аксесуари")
         self.assertContains(page, "Підсвічники")
         self.assertContains(page, "Серветки")
         self.assertContains(page, "Кільця для серветок")
         self.assertContains(page, 'name="menu"')
         self.assertContains(page, 'value="svyatkovi-boksy"')
-        self.assertContains(page, 'value="kvitka-dusha"')
         self.assertContains(page, 'value="stolovi-aksesuary"')
+        self.assertContains(page, 'value="servetky"')
         self.assertNotContains(page, 'name="category"')
 
     def test_group_and_child_filter_boxes(self):
@@ -64,3 +67,42 @@ class MenuCatalogFilterTests(TestCase):
         self.assertContains(page, "Столові аксесуари")
         self.assertContains(page, "Серветки")
         self.assertContains(page, 'href="/katalog/?menu=stolovi-aksesuary"')
+
+
+class NewCategoryCatalogFilterTests(TestCase):
+    def test_menu_outside_current_page_opens_full_catalog(self):
+        page = self.client.get("/katalog/servetky/?menu=svyatkovi-boksy")
+        self.assertEqual(page.status_code, 302)
+        self.assertIn("/katalog/?", page.url)
+        self.assertIn("menu=svyatkovi-boksy", page.url)
+        shown = self.client.get(page.url)
+        self.assertContains(shown, "Бокс")
+        results = shown.content.decode().split('id="catalog-results"', 1)[-1]
+        self.assertNotIn("Серветки коричневі", results)
+
+    def test_new_category_and_search_from_napkins_page(self):
+        cat = Category.objects.create(slug="nova-kategoriia", name_uk="Нова категорія", is_active=True)
+        Product.objects.create(
+            category=cat,
+            sku="LOCK-1",
+            slug="zamok-test",
+            name_uk="Замок тестовий",
+            price_uah=Decimal("10"),
+            price_eur=Decimal("1"),
+            stock_qty=1,
+            is_active=True,
+        )
+        page = self.client.get("/katalog/servetky/?menu=nova-kategoriia")
+        self.assertEqual(page.status_code, 302)
+        shown = self.client.get(page.url)
+        self.assertContains(shown, "Замок тестовий")
+        search = self.client.get("/katalog/servetky/?q=нова-категорія")
+        self.assertEqual(search.status_code, 302)
+        found = self.client.get(search.url)
+        self.assertContains(found, "Замок тестовий")
+
+    def test_child_filter_stays_on_parent_category_page(self):
+        page = self.client.get("/katalog/stolovi-aksesuary/?menu=servetky")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Лляні серветки")
+        self.assertContains(page, 'value="servetky"')

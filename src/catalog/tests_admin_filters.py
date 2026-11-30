@@ -50,14 +50,14 @@ class ProductChangelistTests(TestCase):
         self.assertContains(page, "Категорія")
         self.assertContains(page, "Наявність")
         self.assertContains(page, "Активний")
-        self.assertContains(page, "Акція")
+        self.assertNotContains(page, "Акція")
         self.assertContains(page, "Усі")
         self.assertContains(page, "Так")
         self.assertContains(page, "Ні")
         self.assertContains(page, "Бокс")
         self.assertContains(page, "Прихований")
         self.assertContains(page, 'name="is_active__exact"')
-        self.assertContains(page, 'name="is_sale__exact"')
+        self.assertNotContains(page, 'name="is_sale__exact"')
         self.assertContains(page, 'name="category__id__exact"')
         self.assertContains(page, 'name="stock_status__exact"')
         body = page.content.decode()
@@ -69,9 +69,6 @@ class ProductChangelistTests(TestCase):
         active_only = self.client.get(self.url, {"is_active__exact": "1"})
         self.assertContains(active_only, "Бокс")
         self.assertNotContains(active_only, "Прихований")
-        sale_only = self.client.get(self.url, {"is_sale__exact": "1"})
-        self.assertContains(sale_only, "Прихований")
-        self.assertNotContains(sale_only, "Бокс")
         by_category = self.client.get(self.url, {"category__id__exact": str(self.other.pk)})
         self.assertContains(by_category, "Прихований")
         self.assertNotContains(by_category, "Бокс")
@@ -79,15 +76,15 @@ class ProductChangelistTests(TestCase):
         self.assertContains(out, "Прихований")
         self.assertNotContains(out, "Бокс")
 
-    def test_bulk_actions_include_delete_and_sale(self):
+    def test_bulk_actions_include_delete_and_visibility(self):
         request = RequestFactory().get(self.url)
         request.user = self.user
         actions = admin.site._registry[Product].get_actions(request)
         self.assertIn("delete_selected", actions)
         self.assertIn("activate_products", actions)
         self.assertIn("deactivate_products", actions)
-        self.assertIn("set_sale", actions)
-        self.assertIn("unset_sale", actions)
+        self.assertNotIn("set_sale", actions)
+        self.assertNotIn("unset_sale", actions)
 
         self.client.post(self.url, {"action": "deactivate_products", "_selected_action": [str(self.active.pk)]})
         self.active.refresh_from_db()
@@ -96,14 +93,6 @@ class ProductChangelistTests(TestCase):
         self.client.post(self.url, {"action": "activate_products", "_selected_action": [str(self.active.pk)]})
         self.active.refresh_from_db()
         self.assertTrue(self.active.is_active)
-
-        self.client.post(self.url, {"action": "set_sale", "_selected_action": [str(self.active.pk)]})
-        self.active.refresh_from_db()
-        self.assertTrue(self.active.is_sale)
-
-        self.client.post(self.url, {"action": "unset_sale", "_selected_action": [str(self.hidden.pk)]})
-        self.hidden.refresh_from_db()
-        self.assertFalse(self.hidden.is_sale)
 
     def test_sale_flag_does_not_change_the_storefront(self):
         before = _stable(self.client.get(self.active.get_absolute_url()).content)
@@ -131,7 +120,10 @@ class CategoryChangelistFilterTests(TestCase):
         self.assertContains(page, "Так")
         self.assertContains(page, "Ні")
         self.assertContains(page, 'name="is_active__exact"')
-        self.assertContains(page, 'name="parent__id__exact"')
+        self.assertNotContains(page, 'name="parent__id__exact"')
+        children = self.client.get(reverse("admin:catalog_subcategory_changelist"))
+        self.assertEqual(children.status_code, 200)
+        self.assertContains(children, 'name="parent__id__exact"')
         self.assertNotContains(page, "За Активн")
         self.assertNotContains(page, "За Показувати")
         body = page.content.decode()

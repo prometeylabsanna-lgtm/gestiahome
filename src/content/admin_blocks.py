@@ -5,15 +5,15 @@ from django.urls import reverse
 from src.content.admin_keyed import KeyedBlockAdmin
 from src.content.admin_limits import tighten
 from src.content.home_slots import sync_popular_flags
-from src.content.models import ContactForms, HomeBlock, HomeCollection
+from src.content.models import ContactForms, HomeBlock
 from src.content.models_home_slots import HomePopularSlot
 from src.content.proxies import (
     HomeCollectionsBlock,
     HomeLocaleBlock,
     HomePopularBlock,
 )
-from src.core.admin_base import GestiaModelAdmin, GestiaStackedInline, GestiaTabularInline
-from src.core.admin_hints import COLLECTIONS_BLOCK_HINTS, COLLECTION_HINTS, POPULAR_BLOCK_HINTS, apply_hints
+from src.core.admin_base import GestiaModelAdmin, GestiaTabularInline
+from src.core.admin_hints import COLLECTIONS_BLOCK_HINTS, POPULAR_BLOCK_HINTS
 from src.core.admin_lang import language_tabs
 from src.core.admin_tinymce import force_tinymce, tinymce_widget
 
@@ -30,46 +30,11 @@ class HomePopularSlotInline(GestiaTabularInline):
     fields = ("product", "sort")
 
 
-class HomeCollectionInline(GestiaStackedInline):
-    model = HomeCollection
-    extra = 0
-    tab = True
-    verbose_name = "Колекція"
-    verbose_name_plural = "Колекції"
-    ordering_field = "sort"
-    hide_ordering_field = True
-    autocomplete_fields = ("category",)
-    tiny_fields = ("text_uk", "text_en", "text_fr")
-    fields = (
-        "is_active",
-        "sort",
-        "label_uk",
-        "label_en",
-        "title_uk",
-        "title_en",
-        "text_uk",
-        "text_en",
-        "image_large",
-        "image_small",
-        "alt_large_uk",
-        "alt_large_en",
-        "alt_small_uk",
-        "alt_small_en",
-        "category",
-    )
-
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        if db_field.name in self.tiny_fields:
-            kwargs["widget"] = tinymce_widget(short=True)
-        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
-        return apply_hints(formfield, db_field.name, COLLECTION_HINTS)
-
-
 @admin.register(HomeCollectionsBlock)
 class HomeCollectionsAdmin(KeyedBlockAdmin):
     block_key = HomeBlock.Key.COLLECTIONS
     default_sort = 2
-    inlines = (HomeCollectionInline,)
+    inlines = ()
     text_limits = {
         "title_uk": 80,
         "title_en": 80,

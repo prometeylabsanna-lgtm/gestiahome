@@ -93,7 +93,8 @@ class WebPAndAdminMediaTests(TestCase):
         category.image = _upload(_image_bytes("PNG", (12, 8), "RGB"), "card.png", "image/png")
         category.save()
         change = self.client.get(reverse("admin:catalog_category_change", args=[category.pk]))
-        self.assertContains(change, "gestia-admin-thumb")
+        self.assertNotContains(change, 'name="image"')
+        self.assertNotContains(change, "gestia-admin-thumb")
         self.assertNotContains(change, 'name="slug"')
         self.assertContains(change, "kyiv")
         home = self.client.get("/")
@@ -156,10 +157,11 @@ class WebPAndAdminMediaTests(TestCase):
         self.assertEqual(category.name_uk, "Нова")
         change_category = self.client.get(url)
         self.assertEqual(change_category.status_code, 200)
-        self.assertNotContains(change_category, 'name="media_kind"')
         self.assertNotContains(change_category, 'name="image"')
+        self.assertNotContains(change_category, 'name="media_kind"')
         self.assertNotContains(change_category, 'name="video"')
         self.assertNotContains(change_category, 'name="poster"')
+        self.assertNotContains(change_category, 'name="menu_featured"')
 
         product = Product.objects.create(
             category=category,
@@ -177,11 +179,12 @@ class WebPAndAdminMediaTests(TestCase):
         self.assertNotContains(change, 'name="slug"')
         for name in (
             "admin:catalog_category_changelist",
-            "admin:content_homecollection_changelist",
             "admin:content_sitesettings_changelist",
         ):
             page = self.client.get(reverse(name))
             self.assertEqual(page.status_code, 200, name)
+        collections = self.client.get(reverse("admin:content_homecollection_changelist"))
+        self.assertEqual(collections.status_code, 302)
         about = self.client.get(reverse("admin:content_aboutintro_changelist"))
         self.assertRedirects(
             about,

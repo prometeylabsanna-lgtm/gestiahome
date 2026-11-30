@@ -14,16 +14,14 @@ from src.content.models_thankyou import ThankYouPage
 from src.core.admin_hints import (
     ABOUT_CTA,
     ADDRESS,
-    ALT_HINT,
     APPROACH_TEXT,
     BANNER_TEXT,
     BANNER_TITLE,
     BOX_ITEMS,
-    CARD_IMAGE,
+    CATEGORY_ACTIVE,
+    CATEGORY_PARENT,
     COL_BLOCK_LINK,
-    COL_LABEL,
-    COL_PRODUCT,
-    COL_SLUG,
+    COL_PAGE,
     COL_STORY,
     CREDIT,
     EMPTY_LOCALE_HINT,
@@ -37,12 +35,9 @@ from src.core.admin_hints import (
     IMAGE_LARGE,
     INTRO_LEFT,
     IS_FILTERABLE,
-    IS_SALE,
     LANG_OFF,
     LEGAL_BODY,
     LEGAL_DATE,
-    MENU_COLLECTION,
-    MENU_FEATURED,
     ORDER_TEXT,
     ORDER_TEXT_NONUM,
     PRICE,
@@ -166,19 +161,6 @@ class AdminHintRenderTests(TestCase):
             absent=(EMPTY_LOCALE_HINT,),
         )
         self._open(
-            "admin:content_homecollection_change",
-            self.collection.pk,
-            COL_SLUG,
-            COL_LABEL,
-            COL_STORY,
-            COL_PRODUCT,
-            BOX_ITEMS,
-            IMAGE_LARGE,
-            ALT_HINT,
-            SEO_TITLE,
-            absent=stale,
-        )
-        self._open(
             "admin:content_homecollectionsblock_change",
             self.collections.pk,
             COL_BLOCK_LINK,
@@ -251,23 +233,36 @@ class AdminHintRenderTests(TestCase):
             EMPTY_LOCALE_HINT,
             absent=("Якщо порожньо — на сайті лишається український текст.",),
         )
-        self._open("admin:content_menugroup_change", self.menu.pk, MENU_COLLECTION)
+        menu_page = self.client.get(reverse("admin:content_menugroup_change", args=[self.menu.pk]))
+        self.assertEqual(menu_page.status_code, 302)
+        child = Category.objects.create(
+            slug="hints-napkin",
+            name_uk="Серветки",
+            parent=self.category,
+        )
         self._open(
             "admin:catalog_category_change",
             self.category.pk,
-            MENU_FEATURED,
-            SLUG_AUTO,
+            CATEGORY_ACTIVE,
             absent=("створиться з назви",),
+        )
+        self._open(
+            "admin:catalog_subcategory_change",
+            child.pk,
+            CATEGORY_PARENT,
+            CATEGORY_ACTIVE,
         )
         self._open(
             "admin:catalog_product_change",
             self.product.pk,
             PRICE,
             STOCK_QTY,
-            IS_SALE,
-            CARD_IMAGE,
             SLUG_AUTO,
             "1272×1540",
+            COL_PAGE,
+            COL_STORY,
+            IMAGE_LARGE,
+            BOX_ITEMS,
             absent=("створиться з назви",),
         )
         self._open("admin:catalog_productattributegroup_change", self.group.pk, GROUP_SLUG)

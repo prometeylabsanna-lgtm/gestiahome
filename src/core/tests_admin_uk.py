@@ -56,11 +56,18 @@ class AdminUkrainianLabelsTests(TestCase):
     def test_changelists_and_forms_hide_english_labels(self):
         category = Category.objects.create(name_uk="Тест", slug="test-uk-cat")
         settings = SiteSettings.load()
-        collection = HomeCollection.objects.create(title_uk="Свято", slug="sviatkova")
+        product = Product.objects.create(
+            category=category,
+            sku="UK-BOX",
+            slug="uk-box",
+            name_uk="Бокс",
+            price_uah=10,
+            price_eur=1,
+        )
         pages = [
             ("категорія", self.client.get(reverse("admin:catalog_category_change", args=[category.pk]))),
             ("налаштування", self.client.get(reverse("admin:content_sitesettings_change", args=[settings.pk]))),
-            ("колекція", self.client.get(reverse("admin:content_homecollection_change", args=[collection.pk]))),
+            ("колекція", self.client.get(reverse("admin:catalog_product_change", args=[product.pk]))),
             ("замовлення", self.client.get(reverse("admin:commerce_order_changelist"))),
         ]
         for name, page in pages:

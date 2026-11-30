@@ -144,8 +144,8 @@ class HeaderFooterRenderTests(TestCase):
 
 
 class MediaChoiceTests(TestCase):
-    def test_photo_keeps_a_video_file_hidden(self):
+    def test_video_file_plays_without_kind_flag(self):
         block = HomeBlock(media_kind=MediaChoice.Kind.PHOTO, video="home/video/clip.mp4")
-        self.assertFalse(block.shows_video)
-        block.media_kind = MediaChoice.Kind.VIDEO
         self.assertTrue(block.shows_video)
+        block.video = ""
+        self.assertFalse(block.shows_video)

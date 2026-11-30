@@ -390,11 +390,11 @@ def _default_og(request) -> dict:
 
 
 def _product_picture(product):
-    if getattr(product, "card_image", None):
-        return product.card_image
     cover = getattr(product, "cover", None)
     if cover is not None and getattr(cover, "image", None):
         return cover.image
+    if getattr(product, "card_image", None):
+        return product.card_image
     return None
 
 

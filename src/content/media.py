@@ -53,18 +53,15 @@ class MediaChoice(models.Model):
 
     def clean(self):
         super().clean()
-        if not self.media_kind:
-            self.media_kind = self.Kind.PHOTO
+        self.media_kind = self.Kind.VIDEO if getattr(self, "video", None) else self.Kind.PHOTO
 
     def save(self, *args, **kwargs):
-        if not self.media_kind:
-            self.media_kind = self.Kind.PHOTO
+        self.media_kind = self.Kind.VIDEO if getattr(self, "video", None) else self.Kind.PHOTO
         super().save(*args, **kwargs)
 
     @property
     def shows_video(self):
-        video = getattr(self, "video", None)
-        return self.media_kind == self.Kind.VIDEO and bool(video)
+        return bool(getattr(self, "video", None))
 
     @property
     def still_image(self):

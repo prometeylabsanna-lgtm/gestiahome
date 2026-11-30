@@ -33,15 +33,6 @@ NAV_TREE = [
                 "title": "Колекції",
                 "icon": "collections",
                 "url_name": "admin:content_homecollectionsblock_changelist",
-                "items": [
-                    {
-                        "key": "home_collection_list",
-                        "title": "Список колекцій",
-                        "icon": "format_list_bulleted",
-                        "url_name": "admin:content_homecollection_changelist",
-                    },
-                ],
-                "dynamic": "collections",
             },
             {
                 "key": "home_popular",
@@ -156,7 +147,20 @@ NAV_TREE = [
                 "key": "catalog_categories",
                 "title": "Категорії",
                 "icon": "category",
-                "url_name": "admin:catalog_category_changelist",
+                "items": [
+                    {
+                        "key": "catalog_menu_sections",
+                        "title": "Розділи меню",
+                        "icon": "menu",
+                        "url_name": "admin:catalog_category_changelist",
+                    },
+                    {
+                        "key": "catalog_subcategories",
+                        "title": "Підкатегорії",
+                        "icon": "subdirectory_arrow_right",
+                        "url_name": "admin:catalog_subcategory_changelist",
+                    },
+                ],
             },
             {
                 "key": "catalog_attributes",
@@ -271,12 +275,6 @@ NAV_TREE = [
                 "url_name": "admin:content_sitesettings_changelist",
             },
             {
-                "key": "chrome_menu",
-                "title": "Меню каталогу",
-                "icon": "menu_open",
-                "url_name": "admin:content_menugroup_changelist",
-            },
-            {
                 "key": "chrome_locale",
                 "title": "Країна та мова",
                 "icon": "public",
@@ -382,38 +380,7 @@ def _walk(entries):
 
 
 def _with_dynamic_children(entry):
-    kind = entry.get("dynamic") or ""
-    if kind == "collections":
-        children = list(entry.get("items") or [])
-        children.extend(_collection_nav_items())
-        expanded = dict(entry)
-        expanded["items"] = children
-        return expanded
     return entry
-
-
-def _collection_nav_items():
-    try:
-        from src.content.models import HomeCollection
-    except Exception:
-        return []
-    try:
-        rows = list(HomeCollection.objects.order_by("sort", "id").only("id", "title_uk"))
-    except Exception:
-        return []
-    items = []
-    for row in rows:
-        title = (row.title_uk or "").strip().replace("\n", " ") or f"Колекція #{row.pk}"
-        items.append(
-            {
-                "key": f"home_collection_{row.pk}",
-                "title": title[:48],
-                "icon": "auto_awesome",
-                "url_name": "admin:content_homecollection_change",
-                "url_args": (row.pk,),
-            }
-        )
-    return items
 
 
 def _safe_reverse(url_name, url_args=None):
@@ -464,6 +431,15 @@ def _active(url_name, query, url_args=None):
     return active
 
 
+def _any_active(*checks):
+    fns = tuple(fn for fn in checks if fn)
+
+    def active(request):
+        return any(fn(request) if callable(fn) else bool(fn) for fn in fns)
+
+    return active
+
+
 def _visible_item(entry):
     children = []
     for child in entry.get("items") or []:
@@ -483,8 +459,11 @@ def _visible_item(entry):
         "icon": entry.get("icon") or "article",
         "link": link,
     }
-    if url_name:
-        item["active"] = _active(url_name, query, url_args=url_args)
+    own_active = _active(url_name, query, url_args=url_args) if url_name else None
+    child_active = tuple(child["active"] for child in children if child.get("active"))
+    combined = _any_active(own_active, *child_active) if (own_active or child_active) else None
+    if combined:
+        item["active"] = combined
     if children:
         item["items"] = children
     return item

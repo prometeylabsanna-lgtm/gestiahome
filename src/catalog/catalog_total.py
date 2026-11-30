@@ -4,17 +4,17 @@ from decimal import Decimal
 
 from django.db.models import ImageField
 
+from src.catalog.catalog_total_categories import category_for_addon, ensure_storefront_categories
 from src.catalog.catalog_total_data import (
     ADDONS,
     BOXES,
     CARD_LABEL,
-    CATEGORY_SLUG,
     KEEP_SKUS,
     MENU_GROUP_UK,
     SEO_FIELDS,
     STOCK_QTY,
 )
-from src.catalog.models import CatalogCell, Category, Product
+from src.catalog.models import CatalogCell, Product
 from src.commerce.models import OrderItem
 from src.content.models import HomeBlock, HomeCollection
 from src.content.models_menu import MenuGroup, MenuGroupItem
@@ -142,20 +142,6 @@ def _find(model, field, primary, legacy):
         if found is not None:
             return found
     return None
-
-
-def _category(log):
-    category, created = Category.objects.get_or_create(
-        slug=CATEGORY_SLUG,
-        defaults={
-            "name_uk": "Доповнення колекцій",
-            "is_active": False,
-            "sort": 99,
-        },
-    )
-    if created:
-        log.change(f"CREATED Category {category.slug}")
-    return category
 
 
 def _collections_block(log):
@@ -318,6 +304,7 @@ def _upsert_collection(spec, product, block, addon_products, log):
             slug=_slug_for_create(HomeCollection, spec["slug"], spec["name_uk"]),
             block=block,
             product=product,
+            category=product.category,
             **values,
         )
         collection.save()
@@ -328,6 +315,8 @@ def _upsert_collection(spec, product, block, addon_products, log):
             values["block"] = block
         if collection.product_id != product.pk:
             values["product"] = product
+        if product.category_id and collection.category_id != product.category_id:
+            values["category"] = product.category
         _apply(collection, values, log, f"HomeCollection {collection.slug}")
     _set_addons(collection, addon_products, log)
     return collection
@@ -472,9 +461,9 @@ def _notes(log):
 
 def align_catalog(writer):
     log = _Log(writer)
-    category = _category(log)
+    category = ensure_storefront_categories(log)
     block = _collections_block(log)
-    addons = {spec["sku"]: _upsert_addon(spec, category, log) for spec in ADDONS}
+    addons = {spec["sku"]: _upsert_addon(spec, category_for_addon(spec, log), log) for spec in ADDONS}
     boxes = []
     collections = []
     for spec in BOXES:

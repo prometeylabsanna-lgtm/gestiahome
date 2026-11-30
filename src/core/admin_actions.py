@@ -46,16 +46,6 @@ def unset_popular(modeladmin, request, queryset):
     _update(modeladmin, request, queryset, is_popular=False)
 
 
-@admin.action(description="Позначити акцією")
-def set_sale(modeladmin, request, queryset):
-    _update(modeladmin, request, queryset, is_sale=True)
-
-
-@admin.action(description="Зняти акцію")
-def unset_sale(modeladmin, request, queryset):
-    _update(modeladmin, request, queryset, is_sale=False)
-
-
 @admin.action(description="Статус: Не оплачено")
 def set_order_unpaid(modeladmin, request, queryset):
     _update(modeladmin, request, queryset, payment_status=Order.PayStatus.UNPAID)
@@ -83,8 +73,6 @@ PRODUCT_ACTIONS = (
     mark_active_no,
     set_popular,
     unset_popular,
-    set_sale,
-    unset_sale,
 )
 
 CATEGORY_ACTIONS = (show_on_site, hide_on_site)

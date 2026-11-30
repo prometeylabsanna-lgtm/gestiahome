@@ -185,7 +185,7 @@
               <li>
                 <a class="mega-card nd-mega-card" href="{{ product.storefront_url }}">
                   <span class="mega-card__media nd-mega-card__media">
-                    {% with media=product.card_media %}
+                    {% with media=product.menu_media %}
                       {% if media %}{% include "partials/smart_media.html" with media=media width=200 height=226 %}{% endif %}
                     {% endwith %}
                   </span>

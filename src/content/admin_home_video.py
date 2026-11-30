@@ -14,7 +14,7 @@ from src.core.admin_base import AdminImagePreviewWidget
 from src.core.admin_lang import UK_TAB
 from src.core.uploads import annotate_upload
 
-VIDEO_FIELDS = ("media_kind", "image", "video", "poster")
+VIDEO_FIELDS = ("image", "video", "poster")
 FIELD_PREFIX = "page_video_"
 HINTS = {
     "image": "1442×871 px. Одна картинка для десктопу і мобільного. JPG або PNG.",

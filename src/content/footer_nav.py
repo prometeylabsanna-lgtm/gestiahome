@@ -49,7 +49,7 @@ def _legal_from_pages():
 
 
 def build_footer_columns():
-    from src.catalog.models import Category
+    from src.catalog.category_nav import category_visible, storefront_roots
 
     try:
         from src.content.models import SiteSettings
@@ -65,10 +65,7 @@ def build_footer_columns():
             underlined=False,
         ),
     ]
-    qs = (
-        Category.objects.filter(parent__isnull=True, is_active=True)
-        .order_by("sort", "name_uk")[:FOOTER_CATEGORY_LIMIT]
-    )
+    qs = [cat for cat in storefront_roots() if category_visible(cat)][:FOOTER_CATEGORY_LIMIT]
     for cat in qs:
         categories.append(
             SimpleNamespace(

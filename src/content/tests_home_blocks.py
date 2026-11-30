@@ -59,7 +59,7 @@ class HomeBlockAdminTests(TestCase):
     def test_banner_media_form_is_media_only(self):
         hero = HomeBlock.objects.get(key="hero")
         page = self.client.get(reverse("admin:content_homebannermedia_change", args=[hero.pk]))
-        self.assertContains(page, 'name="media_kind"')
+        self.assertNotContains(page, 'name="media_kind"')
         self.assertContains(page, 'name="video"')
         self.assertContains(page, "Виберіть файл для завантаження")
         self.assertNotContains(page, 'name="title_uk"')

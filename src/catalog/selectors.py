@@ -31,12 +31,9 @@ def base_products():
 
 
 def nav_categories():
-    roots = (
-        Category.objects.filter(parent__isnull=True, is_active=True)
-        .prefetch_related("children")
-        .order_by("sort", "name_uk")
-    )
-    return [cat for cat in roots if cat.has_public_products]
+    from src.catalog.category_nav import storefront_roots
+
+    return [cat for cat in storefront_roots() if cat.has_public_products]
 
 
 SORT_CHOICES = (
@@ -103,10 +100,57 @@ def suggest_products(query, limit=8):
     return list(_folded_names(base_products(), text).order_by("name_uk", "id")[:limit])
 
 
+def _norm_filter_text(text):
+    return "".join(ch for ch in (text or "").casefold() if ch.isalnum())
+
+
+def _category_ids_for_query(query):
+    from src.catalog.category_nav import HIDDEN_SLUGS
+
+    needle = _norm_filter_text(query)
+    if len(needle) < 2:
+        return []
+    ids = []
+    for category in Category.objects.filter(is_active=True).exclude(slug__in=HIDDEN_SLUGS):
+        names = {
+            _norm_filter_text(category.slug),
+            _norm_filter_text(category.name_uk),
+            _norm_filter_text(category.name_en),
+            _norm_filter_text(category.name_fr),
+        }
+        names.discard("")
+        if needle in names:
+            ids.extend(category_scope(category))
+    return list(dict.fromkeys(ids))
+
+
+def catalog_keeps_path_category(category, parsed):
+    if category is None:
+        return True
+    menu = parsed.get("menu") or []
+    if menu:
+        allowed = {category.slug}
+        allowed.update(category.children.filter(is_active=True).values_list("slug", flat=True))
+        if any(key not in allowed for key in menu):
+            return False
+    query = (parsed.get("q") or "").strip()
+    if not query:
+        return True
+    foreign_ids = set(_category_ids_for_query(query))
+    if not foreign_ids:
+        return True
+    own = set(category_scope(category))
+    return foreign_ids <= own
+
+
 def filter_catalog(qs, parsed):
     query = parsed["q"]
     if query:
-        qs = _folded_names(qs, query)
+        name_ids = list(_folded_names(qs, query).values_list("pk", flat=True))
+        extra_ids = list(
+            qs.filter(category_id__in=_category_ids_for_query(query)).values_list("pk", flat=True)
+        )
+        qs = qs.filter(pk__in=list(dict.fromkeys(name_ids + extra_ids)))
     if parsed.get("menu"):
         from src.catalog.menu_filters import product_ids_for_menu
 

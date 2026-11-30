@@ -3,12 +3,14 @@ from urllib.parse import urlencode
 
 from django.http import Http404, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from src.catalog.menu_filters import accessory_crumb, menu_facets
 from src.catalog.models import Category
 from src.catalog.selectors import (
     CATALOG_PAGE_SIZE,
     base_products,
+    catalog_keeps_path_category,
     category_scope,
     curated_catalog_products,
     filter_catalog,
@@ -142,6 +144,12 @@ def catalog(request, slug=None):
         category = get_object_or_404(Category, slug=slug, is_active=True)
         if not category.has_public_products:
             request.seo_noindex = True
+        parsed = parse_catalog_filters(request.GET)
+        if not catalog_keeps_path_category(category, parsed):
+            encoded = request.GET.urlencode()
+            target = reverse("catalog")
+            url = f"{target}?{encoded}" if encoded else target
+            return redirect(url)
     context = _catalog_context(request, category)
     past_end = context.pop("page_past_end", False)
     if past_end:
@@ -215,14 +223,7 @@ def _suggest_price(product, currency):
 
 
 def _suggest_image(product):
-    if product.is_coming_soon:
-        return ""
-    if product.card_image:
-        return product.card_image.url
-    cover = product.cover
-    if cover is not None and cover.image:
-        return cover.image.url
-    return ""
+    return product.card_photo_url
 
 
 def catalog_suggest(request):

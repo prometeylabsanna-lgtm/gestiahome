@@ -5,40 +5,51 @@ from django.utils.html import format_html, format_html_join
 
 from src.core.admin_tinymce import force_tinymce, tinymce_widget
 
+from src.catalog.admin_category import CategoryAdmin, SubcategoryAdmin  # noqa: F401
 from src.catalog.admin_filters import (
     CatalogBooleanFilter,
     CatalogChoicesFilter,
     CatalogRelatedFilter,
 )
+from src.catalog.admin_product_collection import (
+    COL_ALL_FIELDS,
+    COL_TINY_FIELDS,
+    ProductCollectionPhotoInline,
+    bind_collection_photos,
+    sync_product_collection,
+)
+from src.catalog.admin_category_widget import CategoryPickerWidget, visible_category_qs
 from src.catalog.admin_product_form import ProductAdminForm, filter_field_names
+from src.content.models import HomeCollectionImage
 from src.catalog.models import (
-    Category,
     Product,
     ProductAttribute,
     ProductAttributeGroup,
     ProductImage,
 )
-from src.core.admin_actions import CATEGORY_ACTIONS, PRODUCT_ACTIONS
+from src.core.admin_actions import PRODUCT_ACTIONS
 from src.core.admin_base import GestiaModelAdmin, GestiaStackedInline
-from src.core.admin_hints import ATTRIBUTE_HINTS, CATEGORY_HINTS, GROUP_HINTS, PRODUCT_HINTS, apply_hints
+from src.core.admin_hints import ATTRIBUTE_HINTS, GROUP_HINTS, PRODUCT_HINTS, apply_hints
 from src.core.admin_lang import language_tabs
 from src.core.admin_slug import SlugAdminMixin, set_form_help
 
-HIDDEN_CATEGORY_SLUGS = ("kolektsiini-dodatky",)
-GALLERY_HINT = "1272×1540 px. JPG або PNG."
-GALLERY_VIDEO_HINT = "MP4 або WEBM."
+GALLERY_HINT = "1272×1540 px. JPG або PNG. Перше в списку — картка в каталозі, кошику й обраному."
+GALLERY_VIDEO_HINT = "MP4 або WEBM. Якщо файл є — на сайті крутиться відео."
 GALLERY_POSTER_HINT = "Кадр до старту відео. Якщо порожньо — основне фото."
+GALLERY_HOME_HINT = "Це фото в блоці популярних на головній."
+GALLERY_MENU_HINT = "Це фото в картках меню шапки."
 
 
 class ProductImageInline(GestiaStackedInline):
     model = ProductImage
-    fields = ("media_kind", "image", "video", "poster", "sort")
-    extra = 2
+    fields = ("image", "show_on_home", "show_in_menu", "video", "poster", "sort")
+    extra = 1
+    tab = True
     ordering_field = "sort"
     hide_ordering_field = True
     classes = ("gestia-product-gallery",)
-    verbose_name = "Фото або відео"
-    verbose_name_plural = "Галерея картки"
+    verbose_name = "Фото"
+    verbose_name_plural = "Фото"
 
     class Media:
         css = {"all": ("css/admin/product_gallery.css",)}
@@ -49,47 +60,15 @@ class ProductImageInline(GestiaStackedInline):
             return formfield
         if db_field.name == "image":
             formfield.help_text = GALLERY_HINT
+        elif db_field.name == "show_on_home":
+            formfield.help_text = GALLERY_HOME_HINT
+        elif db_field.name == "show_in_menu":
+            formfield.help_text = GALLERY_MENU_HINT
         elif db_field.name == "video":
             formfield.help_text = GALLERY_VIDEO_HINT
         elif db_field.name == "poster":
             formfield.help_text = GALLERY_POSTER_HINT
         return formfield
-
-
-@admin.register(Category)
-class CategoryAdmin(SlugAdminMixin, GestiaModelAdmin):
-    list_display = (
-        "name_uk",
-        "parent",
-        "slug",
-        "is_active",
-        "sort",
-        "menu_featured",
-    )
-    list_filter = ("is_active", "parent")
-    actions = CATEGORY_ACTIONS
-    search_fields = ("name_uk", "name_en", "name_fr", "slug")
-    ordering = ("sort", "name_uk")
-    fieldsets = language_tabs(
-        uk_fields=(
-            "parent",
-            "slug",
-            "is_active",
-            "sort",
-            "menu_featured",
-            "name_uk",
-            "seo_title_uk",
-            "seo_description_uk",
-        ),
-        en_fields=("name_en", "seo_title_en", "seo_description_en"),
-    )
-
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
-        return apply_hints(formfield, db_field.name, CATEGORY_HINTS)
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).exclude(slug__in=HIDDEN_CATEGORY_SLUGS)
 
 
 @admin.register(ProductAttributeGroup)
@@ -193,7 +172,6 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         "stock_qty",
         "is_active",
         "is_coming_soon",
-        "is_sale",
     )
     list_display_links = ("name_uk",)
     list_editable = ("stock_qty",)
@@ -204,19 +182,18 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         ("stock_status", CatalogChoicesFilter),
         ("is_active", CatalogBooleanFilter),
         ("is_coming_soon", CatalogBooleanFilter),
-        ("is_sale", CatalogBooleanFilter),
     )
     list_filter_options = {
         "category": {"horizontal": True, "label": "Категорія"},
         "stock_status": {"horizontal": True, "label": "Наявність"},
         "is_active": {"horizontal": True, "label": "Активний"},
         "is_coming_soon": {"horizontal": True, "label": "Скоро у продажу"},
-        "is_sale": {"horizontal": True, "label": "Акція"},
     }
     actions = PRODUCT_ACTIONS
     search_fields = ("name_uk", "name_en", "name_fr", "sku", "slug")
-    autocomplete_fields = ("category", "related_manual")
-    inlines = [ProductImageInline]
+    autocomplete_fields = ("related_manual",)
+    autocomplete_fields_excluded_from_warnings = ("category",)
+    inlines = [ProductImageInline, ProductCollectionPhotoInline]
     ordering = ("sort", "name_uk")
     fieldsets = language_tabs(
         uk_fields=(
@@ -229,11 +206,6 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
             "stock_qty",
             "is_active",
             "is_coming_soon",
-            "is_sale",
-            "media_kind",
-            "card_image",
-            "video",
-            "poster",
             "sort",
             "related_manual",
             "name_uk",
@@ -249,13 +221,22 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         ),
     )
 
-    tiny_fields = ("description_uk", "description_en", "description_fr")
+    tiny_fields = ("description_uk", "description_en", "description_fr") + COL_TINY_FIELDS
 
     def get_fieldsets(self, request, obj=None):
+        extra = (
+            (
+                "Колекція",
+                {
+                    "classes": ("tab",),
+                    "fields": COL_ALL_FIELDS,
+                    "description": "Увімкни, якщо це бокс зі сторінкою колекції. Ціна і кошик беруться з цього товару.",
+                },
+            ),
+        )
         filter_fields = tuple(filter_field_names())
-        extra = ()
         if filter_fields:
-            extra = (
+            extra += (
                 (
                     "Фільтри",
                     {
@@ -266,6 +247,12 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
                 ),
             )
         return super().get_fieldsets(request, obj) + extra
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "category":
+            kwargs["widget"] = CategoryPickerWidget()
+            kwargs["queryset"] = visible_category_qs()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name in self.tiny_fields:
@@ -282,4 +269,14 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         form = super().get_form(request, obj, change=change, **kwargs)
         force_tinymce(form, self.tiny_fields, short=False)
         return form
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        sync_product_collection(obj, form.cleaned_data)
+
+    def save_formset(self, request, form, formset, change):
+        if formset.model is HomeCollectionImage:
+            bind_collection_photos(form.instance, formset)
+            return
+        super().save_formset(request, form, formset, change)
 

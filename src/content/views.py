@@ -14,8 +14,7 @@ from src.content.home_slots import home_popular
 from src.content.legal_pages import legal_document
 from src.content.models import AboutPage, HomeBlock, HomeCollection
 from src.content.models_faq import FaqPage
-from src.catalog.menu_filters import catalog_href, group_key
-from src.content.models_menu import MenuGroupItem
+from src.catalog.category_nav import collection_crumb
 from src.core.ratelimit import honeypot_filled, reject_if_limited
 
 
@@ -115,6 +114,7 @@ def collection_detail(request, slug):
     collection = get_object_or_404(
         HomeCollection.objects.select_related("product", "category").prefetch_related(
             "gallery_images",
+            "product__collection_photos",
             "addons",
         ),
         slug=slug,
@@ -132,16 +132,7 @@ def collection_detail(request, slug):
         .select_related("category", "product")
         .order_by("sort", "id")
     )
-    menu_item = (
-        MenuGroupItem.objects.filter(
-            collection_id=collection.pk,
-            is_active=True,
-            group__is_active=True,
-        )
-        .select_related("group")
-        .order_by("group__sort", "sort", "id")
-        .first()
-    )
+    crumb = collection_crumb(collection)
     if collection.product_id and collection.product.is_active:
         request.seo_og_type = "product"
     return render(
@@ -154,9 +145,9 @@ def collection_detail(request, slug):
             "others": others,
             "ship_block": blocks.get("pdp_ship"),
             "pay_block": blocks.get("pdp_pay"),
-            "menu_group": menu_item.group if menu_item else None,
-            "crumb_group_url": catalog_href(group_key(menu_item.group)) if menu_item else "",
-            "crumb_current": menu_item.label if menu_item else collection.title,
+            "menu_group": crumb["group"] if crumb else None,
+            "crumb_group_url": crumb["url"] if crumb else "",
+            "crumb_current": crumb["label"] if crumb else collection.title,
             "wishlist_skus": sku_set(request),
         },
     )

@@ -1,0 +1,27 @@
+<div class="gestia-catpick" data-gestia-catpick>
+  <input type="hidden" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" %} data-gestia-catpick-input>
+  <button type="button" class="gestia-catpick__btn" data-gestia-catpick-open aria-haspopup="true" aria-expanded="false">
+    <span data-gestia-catpick-label>{{ widget.selected_label }}</span>
+  </button>
+  <ul class="gestia-catpick__menu" data-gestia-catpick-menu hidden>
+    {% for section in widget.tree %}
+      <li class="gestia-catpick__item{% if section.children %} has-sub{% endif %}">
+        <div class="gestia-catpick__row">
+          <button type="button" class="gestia-catpick__pick" data-gestia-catpick-pick data-id="{{ section.id }}" data-label="{{ section.label }}">{{ section.label }}</button>
+          {% if section.children %}
+            <button type="button" class="gestia-catpick__more" data-gestia-catpick-more aria-expanded="false" aria-label="Підкатегорії «{{ section.label }}»"></button>
+          {% endif %}
+        </div>
+        {% if section.children %}
+          <ul class="gestia-catpick__sub">
+            {% for child in section.children %}
+              <li>
+                <button type="button" class="gestia-catpick__pick" data-gestia-catpick-pick data-id="{{ child.id }}" data-label="{{ section.label }} → {{ child.label }}">{{ child.label }}</button>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

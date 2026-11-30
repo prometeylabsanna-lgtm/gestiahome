@@ -42,7 +42,67 @@ def coming_soon_label(language=None):
     return COMING_SOON_LABEL
 
 
-CATEGORY_SLUG = "kolektsiini-dodatky"
+HIDDEN_CATEGORY_SLUG = "kolektsiini-dodatky"
+BOXES_CATEGORY_SLUG = "svyatkovi-boksy"
+ACCESSORIES_CATEGORY_SLUG = "stolovi-aksesuary"
+CATEGORY_SLUG = BOXES_CATEGORY_SLUG
+STOREFRONT_CATEGORIES = (
+    {
+        "slug": BOXES_CATEGORY_SLUG,
+        "name_uk": "Святкові бокси",
+        "name_en": "Festive boxes",
+        "name_fr": "Coffrets de fête",
+        "parent": None,
+        "sort": 1,
+        "is_active": True,
+    },
+    {
+        "slug": ACCESSORIES_CATEGORY_SLUG,
+        "name_uk": "Столові аксесуари",
+        "name_en": "Table accessories",
+        "name_fr": "Accessoires de table",
+        "parent": None,
+        "sort": 2,
+        "is_active": True,
+    },
+    {
+        "slug": "pidsvichnyky",
+        "name_uk": "Підсвічники",
+        "name_en": "Candle holders",
+        "name_fr": "Bougeoirs",
+        "parent": ACCESSORIES_CATEGORY_SLUG,
+        "sort": 1,
+        "is_active": True,
+    },
+    {
+        "slug": "servetky",
+        "name_uk": "Серветки",
+        "name_en": "Napkins",
+        "name_fr": "Serviettes",
+        "parent": ACCESSORIES_CATEGORY_SLUG,
+        "sort": 2,
+        "is_active": True,
+    },
+    {
+        "slug": "kiltsia",
+        "name_uk": "Кільця для серветок",
+        "name_en": "Napkin rings",
+        "name_fr": "Ronds de serviette",
+        "parent": ACCESSORIES_CATEGORY_SLUG,
+        "sort": 3,
+        "is_active": True,
+    },
+)
+ADDON_CATEGORY_SLUG = {
+    "ADD-DIDUKH": HIDDEN_CATEGORY_SLUG,
+    "ADD-HOLDERS": "pidsvichnyky",
+    "ADD-HOLDERS-2": "pidsvichnyky",
+    "ADD-HOLDERS-EXTRA": "pidsvichnyky",
+    "ADD-NAPKIN": "servetky",
+    "ADD-NAPKIN-PLAID": "servetky",
+    "ADD-RINGS": "kiltsia",
+    "ADD-RINGS-GOLD": "kiltsia",
+}
 STOCK_QTY = 99
 CARD_LABEL = ("Колекція", "Collection", "Collection")
 MENU_GROUP_UK = "Святкові бокси"

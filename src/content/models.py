@@ -539,10 +539,17 @@ class HomeCollection(models.Model):
             photos.append({"url": self.image_large.url, "alt": self.alt_large})
         if self.image_small:
             photos.append({"url": self.image_small.url, "alt": self.alt_small})
-        rows = self.gallery_images.all()
-        cached = getattr(self, "_prefetched_objects_cache", {})
-        if "gallery_images" in cached:
-            rows = cached["gallery_images"]
+        rows = []
+        if self.product_id:
+            cached = getattr(self.product, "_prefetched_objects_cache", {})
+            rows = cached["collection_photos"] if "collection_photos" in cached else list(
+                self.product.collection_photos.all()
+            )
+        if not rows:
+            cached = getattr(self, "_prefetched_objects_cache", {})
+            rows = cached["gallery_images"] if "gallery_images" in cached else list(
+                self.gallery_images.all()
+            )
         for row in rows:
             if row.image:
                 photos.append({"url": row.image.url, "alt": row.alt})
@@ -562,6 +569,14 @@ class HomeCollectionImage(models.Model):
         related_name="gallery_images",
         on_delete=models.CASCADE,
         verbose_name="Колекція",
+    )
+    product = models.ForeignKey(
+        "catalog.Product",
+        related_name="collection_photos",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name="Товар",
     )
     image = models.ImageField(
         "Фото",

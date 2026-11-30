@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 
 from src.content.models import (
     FooterLink,
@@ -204,6 +206,23 @@ class HomeCollectionAdmin(SlugAdminMixin, GestiaModelAdmin):
         form = super().get_form(request, obj, change=change, **kwargs)
         force_tinymce(form, self.tiny_fields, short=True)
         return form
+
+    def has_module_permission(self, request):
+        return False
+
+    def has_add_permission(self, request):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        return HttpResponseRedirect(reverse("admin:catalog_product_changelist"))
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        obj = self.get_object(request, object_id)
+        if obj is not None and obj.product_id:
+            return HttpResponseRedirect(
+                reverse("admin:catalog_product_change", args=[obj.product_id])
+            )
+        return HttpResponseRedirect(reverse("admin:catalog_product_changelist"))
 
     def save_model(self, request, obj, form, change):
         if obj.block_id is None:

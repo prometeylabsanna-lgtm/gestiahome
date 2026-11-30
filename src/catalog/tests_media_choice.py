@@ -15,6 +15,12 @@ def _video(name="clip.mp4"):
     return SimpleUploadedFile(name, b"fake-mp4", content_type="video/mp4")
 
 
+def _png(name="shot.png"):
+    raw = BytesIO()
+    Image.new("RGB", (4, 4), (1, 2, 3)).save(raw, format="PNG")
+    return SimpleUploadedFile(name, raw.getvalue(), content_type="image/png")
+
+
 class CatalogMediaChoiceTests(TestCase):
     def setUp(self):
         self.category = Category.objects.create(slug="cat", name_uk="Каталог")
@@ -35,16 +41,53 @@ class CatalogMediaChoiceTests(TestCase):
         self.assertTrue(self.category.shows_video)
         self.assertIsNone(self.category.still_image)
 
-    def test_product_card_media_prefers_own_video(self):
-        shot = ProductImage.objects.create(product=self.product, sort=0)
-        shot.media_kind = MediaChoice.Kind.VIDEO
-        shot.video = _video("gallery.mp4")
-        shot.save()
-        self.product.media_kind = MediaChoice.Kind.VIDEO
+    def test_product_card_media_uses_first_gallery(self):
+        first = ProductImage.objects.create(
+            product=self.product,
+            image=_png("first.png"),
+            sort=0,
+        )
+        ProductImage.objects.create(
+            product=self.product,
+            image=_png("second.png"),
+            sort=1,
+        )
+        self.product.card_image = _png("legacy.png")
         self.product.video = _video("card.mp4")
         self.product.save()
-        self.assertTrue(self.product.shows_card_video)
-        self.assertIs(self.product.card_media, self.product)
+        self.assertEqual(self.product.card_media.pk, first.pk)
+        self.assertIn("first", self.product.card_photo_url)
+
+    def test_home_and_menu_use_flagged_photos(self):
+        first = ProductImage.objects.create(
+            product=self.product,
+            image=_png("card.png"),
+            sort=0,
+        )
+        home = ProductImage.objects.create(
+            product=self.product,
+            image=_png("home.png"),
+            sort=1,
+            show_on_home=True,
+        )
+        menu = ProductImage.objects.create(
+            product=self.product,
+            image=_png("menu.png"),
+            sort=2,
+            show_in_menu=True,
+        )
+        self.assertEqual(self.product.card_media.pk, first.pk)
+        self.assertEqual(self.product.home_media.pk, home.pk)
+        self.assertEqual(self.product.menu_media.pk, menu.pk)
+
+    def test_home_and_menu_fall_back_to_first_photo(self):
+        first = ProductImage.objects.create(
+            product=self.product,
+            image=_png("only.png"),
+            sort=0,
+        )
+        self.assertEqual(self.product.home_media.pk, first.pk)
+        self.assertEqual(self.product.menu_media.pk, first.pk)
 
     def test_product_card_falls_back_to_cover_video(self):
         shot = ProductImage(product=self.product, sort=0)
@@ -53,6 +96,15 @@ class CatalogMediaChoiceTests(TestCase):
         shot.save()
         self.assertTrue(self.product.shows_card_video)
         self.assertEqual(self.product.card_media.pk, shot.pk)
+
+    def test_gallery_video_shows_even_if_kind_is_photo(self):
+        shot = ProductImage(product=self.product, sort=0)
+        shot.media_kind = MediaChoice.Kind.PHOTO
+        shot.video = _video("auto.mp4")
+        shot.save()
+        self.assertTrue(shot.shows_video)
+        shot.refresh_from_db()
+        self.assertEqual(shot.media_kind, MediaChoice.Kind.VIDEO)
 
     def test_gallery_item_blank_image_ok_with_video(self):
         shot = ProductImage(product=self.product, sort=1)

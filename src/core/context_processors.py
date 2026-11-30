@@ -34,54 +34,28 @@ def shop(request):
     wishlist_count = 0
     form_copy = None
     try:
-        from src.catalog.models import Category, Product
+        from src.catalog.category_nav import menu_cards as load_menu_cards
+        from src.catalog.category_nav import menu_groups as load_menu_groups
+        from src.catalog.category_nav import storefront_roots
         from src.catalog.selectors import nav_categories as load_nav
         from src.commerce.cart import item_count
         from src.commerce.wishlist import item_count as wish_count
         from src.content.footer_nav import build_footer_columns
         from src.content.models import ContactForms, HomeBlock, SiteSettings
-        from django.db.models import Prefetch
-
-        from src.content.models_menu import MenuGroup, MenuGroupItem
 
         site = SiteSettings.load()
         form_copy = ContactForms.load()
         home_blocks = {block.key: block for block in HomeBlock.objects.all()}
         nav_categories = list(load_nav())
-        menu_categories = list(
-            Category.objects.filter(parent__isnull=True, is_active=True).order_by("sort", "name_uk")
-        )
+        menu_categories = list(storefront_roots())
         try:
-            menu_groups = list(
-                MenuGroup.objects.filter(is_active=True)
-                .prefetch_related(
-                    Prefetch(
-                        "items",
-                        queryset=MenuGroupItem.objects.filter(is_active=True)
-                        .select_related("collection", "collection__category", "category")
-                        .order_by("sort", "id"),
-                        to_attr="active_items",
-                    )
-                )
-                .order_by("sort", "id")
-            )
+            menu_groups = load_menu_groups()
         except (OperationalError, ProgrammingError):
             menu_groups = []
-        card_slugs = (
-            "boks-rizdvyanyi-shyshky",
-            "velykodnii-hnizdo",
-            "velykodnii-ukrainskyi",
-        )
-        from src.catalog.storefront import prefetch_public_collections
-
-        featured = {
-            product.slug: product
-            for product in Product.objects.filter(slug__in=card_slugs, is_active=True).prefetch_related(
-                "images",
-                prefetch_public_collections(),
-            )
-        }
-        menu_cards = [featured[slug] for slug in card_slugs if slug in featured]
+        try:
+            menu_cards = load_menu_cards()
+        except (OperationalError, ProgrammingError):
+            menu_cards = []
         footer_columns = build_footer_columns()
         cart_count = item_count(request)
         wishlist_count = wish_count(request)

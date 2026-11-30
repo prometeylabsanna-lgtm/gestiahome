@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 
 from src.content.models_menu import MenuGroup, MenuGroupItem
 from src.core.admin_base import GestiaModelAdmin, GestiaTabularInline
@@ -40,3 +42,18 @@ class MenuGroupAdmin(GestiaModelAdmin):
         uk_fields=("is_active", "open_by_default", "sort", "title_uk"),
         en_fields=("title_en",),
     )
+
+    def has_module_permission(self, request):
+        return False
+
+    def has_add_permission(self, request):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        return HttpResponseRedirect(reverse("admin:catalog_category_changelist"))
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        return HttpResponseRedirect(reverse("admin:catalog_category_changelist"))
+
+    def add_view(self, request, form_url="", extra_context=None):
+        return HttpResponseRedirect(reverse("admin:catalog_category_changelist"))

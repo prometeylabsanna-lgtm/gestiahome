@@ -9,6 +9,7 @@ from src.catalog.admin import (
     ProductAdmin,
     ProductAttributeAdmin,
     ProductAttributeGroupAdmin,
+    SubcategoryAdmin,
 )
 from src.catalog.models import Category, Product, ProductAttribute, ProductAttributeGroup
 from src.content.admin import HomeBlockAdmin, HomeCollectionAdmin, SiteSettingsAdmin
@@ -76,6 +77,7 @@ class AdminLanguageTabFieldsetTests(TestCase):
             HomeBlockAdmin,
             HomeCollectionAdmin,
             CategoryAdmin,
+            SubcategoryAdmin,
             ProductAdmin,
             ProductAttributeGroupAdmin,
             ProductAttributeAdmin,
@@ -85,7 +87,7 @@ class AdminLanguageTabFieldsetTests(TestCase):
     def test_hero_banner_is_media_only(self):
         for admin_cls in (HomeBannerMediaAdmin,):
             uk_fields = admin_cls.fieldsets[0][1]["fields"]
-            self.assertIn("media_kind", uk_fields)
+            self.assertNotIn("media_kind", uk_fields)
             self.assertIn("video", uk_fields)
             self.assertFalse(any(str(name).endswith("_en") for name in uk_fields))
 

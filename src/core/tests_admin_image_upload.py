@@ -13,6 +13,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from src.catalog.models import Category, Product
 from src.content.models import HomeBlock, HomeCollection
 from src.core.admin_base import AdminImagePreviewWidget
 
@@ -26,7 +27,7 @@ class _ChangeFormNames(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
-        if tag == "form" and data.get("id") == "homecollectionsblock_form":
+        if tag == "form" and data.get("id") == "product_form":
             self.depth += 1
             self.enctype = data.get("enctype", "")
             return
@@ -99,8 +100,19 @@ class HomeCollectionAdminPhotoTests(TestCase):
                 "sort": 2,
             },
         )
+        self.category = Category.objects.create(slug="korinna-cat", name_uk="Коріння")
+        self.product = Product.objects.create(
+            category=self.category,
+            sku="COL-KORINNA-UP",
+            slug="korinna-upload",
+            name_uk="Коріння",
+            price_uah=10,
+            price_eur=1,
+            stock_qty=1,
+        )
         self.collection = HomeCollection(
             block=self.block,
+            product=self.product,
             title_uk="Коріння",
             slug="korinna-upload",
             label_uk="Колекція",
@@ -122,7 +134,7 @@ class HomeCollectionAdminPhotoTests(TestCase):
         cache.clear()
 
     def test_change_form_replaces_both_photos_and_home_uses_new_urls(self):
-        url = reverse("admin:content_homecollectionsblock_change", args=[self.block.pk])
+        url = reverse("admin:catalog_product_change", args=[self.product.pk])
         page = self.client.get(url)
         self.assertEqual(page.status_code, 200)
         html = page.content.decode()
@@ -135,22 +147,18 @@ class HomeCollectionAdminPhotoTests(TestCase):
         self.assertLess(len(set(parsed.names)), field_limit)
 
         adminform = page.context["adminform"].form
-        formset = page.context["inline_admin_formsets"][0].formset
         data = {}
         _copy_form(adminform, data)
-        for name, field in formset.management_form.fields.items():
-            value = formset.management_form.initial.get(name, field.initial)
-            data[formset.management_form.add_prefix(name)] = "" if value is None else str(value)
-        target = None
-        for form in formset.forms:
-            _copy_form(form, data)
-            if str(form["id"].value()) == str(self.collection.pk):
-                target = form
-        self.assertIsNotNone(target)
-        large_key = target.add_prefix("image_large")
-        small_key = target.add_prefix("image_small")
-        data.pop(f"{large_key}-clear", None)
-        data.pop(f"{small_key}-clear", None)
+        for inline in page.context["inline_admin_formsets"]:
+            formset = inline.formset
+            for name, field in formset.management_form.fields.items():
+                value = formset.management_form.initial.get(name, field.initial)
+                data[formset.management_form.add_prefix(name)] = "" if value is None else str(value)
+            for form in formset.forms:
+                _copy_form(form, data)
+        data["col_page"] = "on"
+        data.pop("col_image_large-clear", None)
+        data.pop("col_image_small-clear", None)
         data["_save"] = "Зберегти"
 
         large_file, large_bytes = _jpeg("10.jpg", 101, width=480, height=360)
@@ -162,7 +170,10 @@ class HomeCollectionAdminPhotoTests(TestCase):
         self.assertLess(len(large_bytes) + len(small_bytes), memory_limit)
         self.assertLess(len(data) + 2, field_limit)
 
-        saved = self.client.post(url, {**data, large_key: large_file, small_key: small_file})
+        saved = self.client.post(
+            url,
+            {**data, "col_image_large": large_file, "col_image_small": small_file},
+        )
         self.assertEqual(saved.status_code, 302, _error_text(saved))
         self.collection.refresh_from_db()
         self.assertEqual(Path(self.collection.image_large.name).stem, "10")

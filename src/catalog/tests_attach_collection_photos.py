@@ -119,10 +119,13 @@ class AttachCollectionPhotosTests(TestCase):
         foreign.image.name = "home/collections/gallery/foreign.webp"
         foreign.save()
         payloads = {
+            "gestia_14.webp": self._write("gestia_14.webp", (14, 1, 1)),
+            "gestia_14_card.webp": self._write("gestia_14_card.webp", (14, 2, 2)),
+            "gestia_13_card.webp": self._write("gestia_13_card.webp", (13, 3, 3)),
+            "gestia_23.webp": self._write("gestia_23.webp", (23, 4, 4)),
+            "gestia_24.webp": self._write("gestia_24.webp", (24, 5, 5)),
             "gestia_15.webp": self._write("gestia_15.webp", (1, 2, 3)),
-            "gestia_15_card.webp": self._write("gestia_15_card.webp", (4, 5, 6)),
             "gestia_16.webp": self._write("gestia_16.webp", (7, 8, 9)),
-            "gestia_16_card.webp": self._write("gestia_16_card.webp", (10, 11, 12)),
         }
         childhood = HomeCollection.objects.filter(slug="dytynstvo").first()
         childhood_large = childhood.image_large.name if childhood else None
@@ -153,8 +156,7 @@ class AttachCollectionPhotosTests(TestCase):
         self.assertIn("gestia_01.webp", err)
         self.assertIn("gestia_08.webp", err)
         self.assertIn("gestia_17.webp", err)
-        for untouched in ("gestia_13.webp", "gestia_14.webp", "gestia_23.webp", "gestia_24.webp"):
-            self.assertNotIn(untouched, err)
+        self.assertNotIn("gestia_13.webp", err)
         self.assertNotIn("dytynstvo", err)
 
         collection.refresh_from_db()
@@ -162,22 +164,33 @@ class AttachCollectionPhotosTests(TestCase):
         cell.refresh_from_db()
         other_cell.refresh_from_db()
         foreign.refresh_from_db()
-        self.assertEqual(collection.image_large.name, f"{PREFIX}/gestia_15.webp")
-        self.assertEqual(collection.image_small.name, f"{PREFIX}/gestia_16_card.webp")
+        self.assertEqual(collection.image_large.name, f"{PREFIX}/gestia_14.webp")
+        self.assertEqual(collection.image_small.name, f"{PREFIX}/gestia_13_card.webp")
         self.assertEqual(collection.alt_large_uk, "Залишити")
         self.assertEqual(collection.alt_small_uk, collection.title_uk)
-        self.assertEqual(product.card_image.name, f"{PREFIX}/gestia_15_card.webp")
+        self.assertEqual(product.card_image.name, f"{PREFIX}/gestia_14_card.webp")
         self.assertEqual(
             set(CatalogCell.objects.filter(product=product).values_list("image", flat=True)),
-            {f"{PREFIX}/gestia_15_card.webp"},
+            {f"{PREFIX}/gestia_14_card.webp"},
         )
-        self.assertEqual(cell.image.name, f"{PREFIX}/gestia_15_card.webp")
+        self.assertEqual(cell.image.name, f"{PREFIX}/gestia_14_card.webp")
+        self.assertEqual(
+            [photo["url"].rsplit("/", 1)[-1] for photo in collection.gallery_photos()][:6],
+            [
+                "gestia_14.webp",
+                "gestia_13_card.webp",
+                "gestia_23.webp",
+                "gestia_24.webp",
+                "gestia_15.webp",
+                "gestia_16.webp",
+            ],
+        )
         self.assertEqual(other_cell.image.name, "")
         self.assertEqual(foreign.image.name, "home/collections/gallery/foreign.webp")
         self.assertEqual(foreign.sort, 50)
         self.assertEqual(foreign.alt_uk, "чуже")
         media = Path(self.media_dir.name)
-        for filename in ("gestia_15.webp", "gestia_15_card.webp", "gestia_16_card.webp"):
+        for filename in payloads:
             self.assertEqual((media / PREFIX / filename).read_bytes(), payloads[filename])
         if childhood is not None:
             childhood.refresh_from_db()
@@ -185,7 +198,9 @@ class AttachCollectionPhotosTests(TestCase):
             self.assertEqual(childhood.image_small.name, childhood_small)
         self.assertEqual(set(HomeCollection.objects.values_list("pk", flat=True)), collections_before)
         self.assertEqual(set(Product.objects.values_list("pk", flat=True)), products_before)
-        self.assertEqual(set(HomeCollectionImage.objects.values_list("pk", flat=True)), gallery_before)
+        gallery_after = set(HomeCollectionImage.objects.values_list("pk", flat=True))
+        self.assertTrue(gallery_before <= gallery_after)
+        self.assertEqual(len(gallery_after - gallery_before), 4)
         self.assertEqual(set(CatalogCell.objects.values_list("pk", flat=True)), cells_before)
 
         stamp = (media / PREFIX / "gestia_15.webp").stat().st_mtime_ns
@@ -242,7 +257,7 @@ class AttachCollectionPhotosTests(TestCase):
         self.assertGreater(_changes(out), 0)
         self.assertIn("gestia_21.webp", err)
         self.assertNotIn("gestia_13.webp", err)
-        self.assertNotIn("gestia_24.webp", err)
+        self.assertIn("gestia_24.webp", err)
 
         collection.refresh_from_db()
         product.refresh_from_db()

@@ -174,7 +174,33 @@ html body .change-form .gestia-file__input {
   white-space: nowrap;
   border: 0;
   opacity: 0;
-  pointer-events: none;
+  font-size: 16px;
+}
+
+html body #main .gestia-file__preview[hidden],
+html body #content-main .gestia-file__preview[hidden],
+html body .change-form .gestia-file__preview[hidden],
+html body #main .gestia-file__img[hidden],
+html body #content-main .gestia-file__img[hidden],
+html body .change-form .gestia-file__img[hidden],
+html body #main .gestia-file__name[hidden],
+html body #content-main .gestia-file__name[hidden],
+html body .change-form .gestia-file__name[hidden],
+html body #main .gestia-file__pending[hidden],
+html body #content-main .gestia-file__pending[hidden],
+html body .change-form .gestia-file__pending[hidden] {
+  display: none;
+}
+
+html body #main .gestia-file__pending,
+html body #content-main .gestia-file__pending,
+html body .change-form .gestia-file__pending {
+  margin: 0;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #b45309;
+  overflow-wrap: anywhere;
 }
 
 html.dark body #main .gestia-file__preview,
@@ -186,8 +212,15 @@ html.dark body #content-main .gestia-admin-thumb {
 }
 
 html.dark body #main .gestia-file__name,
-html.dark body #content-main .gestia-file__name {
+html.dark body #content-main .gestia-file__name,
+html.dark body .change-form .gestia-file__name {
   color: #a3a3a3;
+}
+
+html.dark body #main .gestia-file__pending,
+html.dark body #content-main .gestia-file__pending,
+html.dark body .change-form .gestia-file__pending {
+  color: #fbbf24;
 }
 
 html.dark body #main .gestia-file__btn--solid,
@@ -204,9 +237,18 @@ html.dark body #content-main .gestia-file__btn--ghost {
   color: #f5f5f5;
 }
 
+@media (max-width: 1024px) {
+  html body #main .gestia-file,
+  html body #content-main .gestia-file,
+  html body .change-form .gestia-file {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 767px) {
   html body #main .gestia-file__actions,
-  html body #content-main .gestia-file__actions {
+  html body #content-main .gestia-file__actions,
+  html body .change-form .gestia-file__actions {
     flex-direction: column;
     align-items: stretch;
   }
@@ -214,12 +256,23 @@ html.dark body #content-main .gestia-file__btn--ghost {
   html body #main .gestia-file__clear,
   html body #main .gestia-file__pick,
   html body #content-main .gestia-file__clear,
-  html body #content-main .gestia-file__pick {
+  html body #content-main .gestia-file__pick,
+  html body .change-form .gestia-file__clear,
+  html body .change-form .gestia-file__pick {
     width: 100%;
   }
 
   html body #main .gestia-file__btn,
-  html body #content-main .gestia-file__btn {
+  html body #content-main .gestia-file__btn,
+  html body .change-form .gestia-file__btn {
     width: 100%;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  html body #main .gestia-file__pending,
+  html body #content-main .gestia-file__pending,
+  html body .change-form .gestia-file__pending {
+    font-size: 1rem;
   }
 }

@@ -17,6 +17,10 @@ _IMAGE_ACCEPT = (
 
 class AdminImagePreviewWidget(UnfoldAdminImageFieldWidget):
     template_name = "admin/widgets/gestia_image_preview.html"
+    clear_checkbox_label = "Очистити"
+
+    class Media:
+        js = ("js/admin/image_preview.js",)
 
     def __init__(self, attrs=None):
         merged = dict(attrs or {})

@@ -1,21 +1,39 @@
-{% load i18n %}
-
-<div class="gestia-file">
-  {% if widget.is_initial %}
-    <a
-      href="{{ widget.value.url }}"
-      class="gestia-file__preview"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <img
-        src="{{ widget.value.url }}"
-        alt=""
-        class="gestia-admin-thumb"
+<div class="gestia-file" data-gestia-file>
+  <div
+    class="gestia-file__preview"
+    data-gestia-file-frame
+    {% if not widget.is_initial %}hidden{% endif %}
+  >
+    {% if widget.is_initial %}
+      <a
+        href="{{ widget.value.url }}"
+        class="gestia-file__open"
+        target="_blank"
+        rel="noopener noreferrer"
       >
-    </a>
-    <p class="gestia-file__name" title="{{ widget.value }}">{{ widget.value }}</p>
-  {% endif %}
+        <img
+          src="{{ widget.value.url }}"
+          alt=""
+          class="gestia-admin-thumb gestia-file__img"
+          data-gestia-file-img
+        >
+      </a>
+    {% else %}
+      <img
+        alt=""
+        class="gestia-admin-thumb gestia-file__img"
+        data-gestia-file-img
+        hidden
+      >
+    {% endif %}
+  </div>
+
+  <p
+    class="gestia-file__name"
+    data-gestia-file-name
+    {% if widget.is_initial %}title="{{ widget.value }}"{% else %}hidden{% endif %}
+  >{% if widget.is_initial %}{{ widget.value }}{% endif %}</p>
+  <p class="gestia-file__pending" data-gestia-file-pending hidden>Буде завантажено після збереження</p>
 
   <div class="gestia-file__actions">
     {% if widget.is_initial and not widget.required %}
@@ -25,6 +43,7 @@
           name="{{ widget.checkbox_name }}"
           id="{{ widget.checkbox_id }}"
           class="gestia-file__check"
+          data-gestia-file-clear
         >
         <span class="gestia-file__btn gestia-file__btn--ghost">{{ widget.clear_checkbox_label }}</span>
       </label>
@@ -32,12 +51,13 @@
 
     <label class="gestia-file__pick" for="{{ widget.attrs.id }}">
       <span class="gestia-file__btn gestia-file__btn--solid">
-        {% if widget.is_initial %}{% trans "Change" %}{% else %}{% trans "Choose file to upload" %}{% endif %}
+        {% if widget.is_initial %}Змінити{% else %}Обрати файл{% endif %}
       </span>
       <input
         type="{{ widget.type }}"
         name="{{ widget.name }}"
         class="gestia-file__input"
+        data-gestia-file-input
         {% include "django/forms/widgets/attrs.html" %}
       >
     </label>

@@ -105,7 +105,7 @@ class UploadLimitTests(TestCase):
         )
         page = self.client.get(reverse("admin:catalog_product_change", args=[product.pk]))
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "До 12 МБ")
+        self.assertContains(page, "До 24 МБ")
         self.assertContains(page, "HEIC")
         self.assertContains(page, VIDEO_HINT)
         self.assertContains(page, "gestia-upload-limit")

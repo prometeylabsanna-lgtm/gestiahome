@@ -4,12 +4,12 @@ from django.core.exceptions import ValidationError
 from django.forms import FileField, ImageField
 from django.utils.html import format_html
 
-IMAGE_MAX_BYTES = 12 * 1024 * 1024
+IMAGE_MAX_BYTES = 24 * 1024 * 1024
 VIDEO_MAX_BYTES = 100 * 1024 * 1024
 FAVICON_MAX_BYTES = 1 * 1024 * 1024
 
 PHOTO_HINT = (
-    "До 12 МБ. JPG, JPEG, PNG, HEIC або WebP. "
+    "До 24 МБ. JPG, JPEG, PNG, HEIC або WebP. "
     "Усе, крім WebP, після збереження стає WebP, довша сторона до 2560 px."
 )
 VIDEO_HINT = (
@@ -18,7 +18,7 @@ VIDEO_HINT = (
 )
 FAVICON_HINT = "До 1 МБ. PNG, ICO або WebP."
 
-IMAGE_TOO_BIG = "Зображення більше 12 МБ"
+IMAGE_TOO_BIG = "Зображення більше 24 МБ"
 VIDEO_TOO_BIG = "Відео більше 100 МБ"
 FAVICON_TOO_BIG = "Файл більше 1 МБ"
 

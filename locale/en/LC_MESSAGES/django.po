@@ -905,8 +905,8 @@ msgstr "Added: %(name)s"
 msgid "Додати %(name)s"
 msgstr "Add %(name)s"
 
-msgid "Колекція «%(title)s» — Gestia Home"
-msgstr "Collection «%(title)s» — Gestia Home"
+msgid "Колекція «%(title)s» — %(brand)s"
+msgstr "Collection «%(title)s» — %(brand)s"
 
 msgid "Колекція «%(title)s». %(brand)s"
 msgstr "Collection «%(title)s». %(brand)s"

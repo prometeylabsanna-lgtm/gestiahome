@@ -9,8 +9,9 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import F
 
-from src.catalog.models import CatalogCell, Product
+from src.catalog.models import CatalogCell, Product, ProductImage
 from src.content.models import HomeCollection, HomeCollectionImage
 
 STORAGE_DIR = "gestia/2026-11-30"
@@ -201,18 +202,49 @@ class Command(BaseCommand):
 
     def _gallery(self, collection: HomeCollection, index: int, stored: str) -> None:
         title = collection.title_uk
+        product_id = collection.product_id
         row = HomeCollectionImage.objects.filter(collection=collection, image=stored).first()
-        if row is not None and row.sort == index and row.alt_uk == title and (row.image.name or "") == stored:
+        product_ready = product_id is None or (row is not None and row.product_id == product_id)
+        if (
+            row is not None
+            and row.sort == index
+            and row.alt_uk == title
+            and (row.image.name or "") == stored
+            and product_ready
+        ):
             return
+        defaults = {"sort": index, "alt_uk": title}
+        if product_id:
+            defaults["product_id"] = product_id
         row, _created = HomeCollectionImage.objects.update_or_create(
             collection=collection,
             image=stored,
-            defaults={"sort": index, "alt_uk": title},
+            defaults=defaults,
         )
         if (row.image.name or "") != stored:
             row.image.name = stored
             row.save(update_fields=["image"])
         self._changed(f"UPDATED HomeCollectionImage {collection.slug} {stored}")
+
+    def _cover(self, product: Product, name: str) -> None:
+        row = (
+            ProductImage.objects.filter(product_id=product.pk, image=name)
+            .order_by("sort", "id")
+            .first()
+        )
+        if row is None:
+            ProductImage.objects.filter(product_id=product.pk).update(sort=F("sort") + 1)
+            ProductImage.objects.create(product=product, image=name, sort=0)
+            self._changed(f"UPDATED ProductImage {product.sku} cover")
+            return
+        first = ProductImage.objects.filter(product_id=product.pk).order_by("sort", "id").first()
+        if first is not None and first.pk == row.pk:
+            return
+        ProductImage.objects.filter(product_id=product.pk).exclude(pk=row.pk).update(sort=F("sort") + 1)
+        if row.sort != 0:
+            row.sort = 0
+            row.save(update_fields=["sort"])
+        self._changed(f"UPDATED ProductImage {product.sku} cover")
 
     def _product(self, sku: str, legacy_skus: tuple[str, ...], card: str | None) -> None:
         product = _find(Product, "sku", sku, legacy_skus)
@@ -226,6 +258,7 @@ class Command(BaseCommand):
         if updates:
             product.save(update_fields=updates)
             self._changed(f"UPDATED Product {sku} {' '.join(updates)}")
+        self._cover(product, card)
         cells = list(CatalogCell.objects.filter(product_id=product.pk))
         for cell in cells:
             cell_updates: list[str] = []
@@ -247,10 +280,10 @@ class Command(BaseCommand):
             return
         updates: list[str] = []
         _set_name(product, "card_image", stored, updates)
-        if not updates:
-            return
-        product.save(update_fields=updates)
-        self._changed(f"UPDATED Product {sku} card_image")
+        if updates:
+            product.save(update_fields=updates)
+            self._changed(f"UPDATED Product {sku} card_image")
+        self._cover(product, stored)
 
     def _warn(self, message: str) -> None:
         self.stderr.write(self.style.WARNING(f"WARNING {message}"))

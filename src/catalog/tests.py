@@ -119,19 +119,19 @@ class FacetTests(TestCase):
         curated_body = curated.content.decode()
         self.assertLess(curated_body.index("Зевс"), curated_body.index("Арес"))
 
-        asc = self.client.get("/katalog/?sort=price_asc")
+        asc = self.client.get("/katalog/?sort=price_asc&all=1")
         self.assertEqual(asc.status_code, 200)
         asc_body = asc.content.decode()
         self.assertLess(asc_body.index("Арес"), asc_body.index("Геракл"))
         self.assertLess(asc_body.index("Геракл"), asc_body.index("Зевс"))
         self.assertContains(asc, "Ціна: за зростанням")
 
-        desc = self.client.get("/katalog/?sort=price_desc")
+        desc = self.client.get("/katalog/?sort=price_desc&all=1")
         desc_body = desc.content.decode()
         self.assertLess(desc_body.index("Зевс"), desc_body.index("Геракл"))
         self.assertLess(desc_body.index("Геракл"), desc_body.index("Арес"))
 
-        by_name = self.client.get("/katalog/?sort=name")
+        by_name = self.client.get("/katalog/?sort=name&all=1")
         name_body = by_name.content.decode()
         self.assertLess(name_body.index("Арес"), name_body.index("Геракл"))
         self.assertLess(name_body.index("Геракл"), name_body.index("Зевс"))
@@ -257,7 +257,8 @@ class FacetTests(TestCase):
         query = QueryDict(mutable=True)
         query["q"] = "A"
         parsed = parse_catalog_filters(query)
-        skus = list(filter_catalog(Product.objects.all(), parsed).values_list("sku", flat=True))
+        own = Product.objects.filter(pk__in=(self.a.pk, self.b.pk, self.c.pk))
+        skus = list(filter_catalog(own, parsed).values_list("sku", flat=True))
         self.assertEqual(skus, ["A"])
 
     def test_htmx_returns_results_partial(self):

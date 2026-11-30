@@ -7,6 +7,7 @@ from django.utils import translation
 
 from src.catalog.models import Category, Product
 from src.content.models import HomeCollection
+from src.core.chrome_css import CHROME_FILES
 
 
 class CartNdTests(TestCase):
@@ -184,4 +185,5 @@ class CartNdTests(TestCase):
         self.assertContains(response, 'aria-modal="true"')
         self.assertContains(response, 'id="nd-cart-drawer-panel"')
         self.assertContains(response, "js/nd/cart-drawer.js")
-        self.assertContains(response, "css/nd/cart-drawer.css")
+        self.assertContains(response, "/chrome.css?v=")
+        self.assertIn("css/nd/cart-drawer.css", CHROME_FILES)

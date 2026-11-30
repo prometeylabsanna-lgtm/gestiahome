@@ -219,7 +219,11 @@ class SeoTests(TestCase):
         )
         self.assertGreater(len(body), 100)
         home = self.client.get("/")
-        self.assertContains(home, 'href="/favicon.ico?v=g1"')
+        self.assertContains(home, 'href="/favicon.ico?v=g2"')
+        login = self.client.get("/admin/login/")
+        self.assertEqual(login.status_code, 200)
+        self.assertContains(login, 'href="/favicon.ico?v=g2"')
+        self.assertContains(login, "images/favicon.png?v=g2")
 
     def test_english_page_chrome(self):
         response = self.client.get("/en/")

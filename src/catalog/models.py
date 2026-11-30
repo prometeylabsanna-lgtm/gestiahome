@@ -409,8 +409,6 @@ class Product(MediaChoice, TimeStampedModel):
 
     @property
     def card_photo_url(self):
-        if self.is_coming_soon:
-            return ""
         cover = self.cover
         if cover is not None:
             if cover.image:
@@ -433,20 +431,14 @@ class Product(MediaChoice, TimeStampedModel):
     @property
     def card_media(self):
         """Перше фото товару — каталог, кошик, обране."""
-        if self.is_coming_soon:
-            return None
         return self.cover or self._legacy_card()
 
     @property
     def home_media(self):
-        if self.is_coming_soon:
-            return None
         return self._image_for("show_on_home") or self._legacy_card()
 
     @property
     def menu_media(self):
-        if self.is_coming_soon:
-            return None
         return self._image_for("show_in_menu") or self._legacy_card()
 
 

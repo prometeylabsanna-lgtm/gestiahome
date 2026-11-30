@@ -7,6 +7,7 @@ from src.catalog.catalog_total_data import COMING_SOON_LABEL
 from src.catalog.models import Category, Product
 from src.commerce.models import Order, OrderItem
 from src.commerce.services import OrderValidationError, create_order
+from src.core.utils import currency_labels
 
 
 class ComingSoonPurchaseTests(TestCase):
@@ -58,9 +59,18 @@ class ComingSoonPurchaseTests(TestCase):
                 language="uk",
             )
 
-    def test_storefront_hides_price_photo_and_buy_button(self):
+    def test_storefront_shows_photo_hides_price_and_buy_button(self):
+        self.product.card_image.name = "products/cards/soon.webp"
+        self.product.save(update_fields=["card_image"])
         page = self.client.get(self.product.get_absolute_url())
+        price = page.content.decode().split("nd-pdp__price", 1)[1].split("</p>", 1)[0]
         self.assertContains(page, COMING_SOON_LABEL)
+        self.assertContains(page, "nd-pdp-gallery")
+        self.assertContains(page, "products/cards/soon.webp")
+        self.assertIn(COMING_SOON_LABEL, price)
+        self.assertNotIn("10", price)
+        self.assertNotIn(currency_labels()[0], price)
         self.assertNotContains(page, "Додати в кошик")
         self.assertNotContains(page, 'id="buy-dialog"')
-        self.assertNotContains(page, "nd-pdp-gallery")
+        self.assertTrue(self.product.card_photo_url.endswith("soon.webp"))
+        self.assertIsNotNone(self.product.card_media)

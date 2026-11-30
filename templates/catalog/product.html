@@ -35,7 +35,6 @@
     </nav>
 
     <section class="nd-pdp__main" aria-labelledby="product-title" data-screen-label="{{ product.name }}">
-      {% if not product.is_coming_soon %}
       <div class="nd-pdp-gallery nd-scroll" data-pdp-gallery>
         {% for image in product.images.all %}
           <div class="nd-pdp-gallery__item">
@@ -73,7 +72,6 @@
           {% endif %}
         {% endfor %}
       </div>
-      {% endif %}
 
       <div class="nd-pdp__side">
         <div class="nd-pdp__info">

@@ -33,7 +33,7 @@
     </nav>
 
     <section class="nd-colp__main" aria-labelledby="col-title" data-screen-label="{{ collection.title }}">
-      {% if gallery and not collection.product.is_coming_soon %}
+      {% if gallery %}
         <div class="nd-colp-gallery nd-scroll" data-colp-gallery>
           {% for photo in gallery %}
             <div class="nd-colp-gallery__item">
@@ -200,7 +200,7 @@
           {% for item in others %}
             <li>
               <a class="nd-colp-others__card" href="{{ item.get_absolute_url }}">
-                {% if item.image_large and not item.product.is_coming_soon %}
+                {% if item.image_large %}
                   <img
                     class="nd-colp-others__img"
                     src="{{ item.image_large.url }}"

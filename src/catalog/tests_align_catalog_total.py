@@ -128,8 +128,8 @@ class AlignCatalogTotalTests(TestCase):
         self.assertEqual(collection.text_uk, COMING_SOON_LABEL)
         self.assertEqual(collection.text_en, COMING_SOON_LABEL)
         self.assertEqual(collection.story_fr, COMING_SOON_FR)
-        self.assertFalse(collection.image_large)
-        self.assertFalse(collection.image_small)
+        self.assertIn("dytynstvo-large", collection.image_large.name)
+        self.assertIn("dytynstvo-small", collection.image_small.name)
         self.assertTrue(childhood.card_image)
         self.assertEqual(collection.box_items_uk, "")
         through = collection.addons.through
@@ -224,8 +224,8 @@ class AlignCatalogTotalTests(TestCase):
         collection = self.client.get(reverse("collection", kwargs={"slug": "dytynstvo"}))
         self.assertContains(collection, COMING_SOON_LABEL)
         self.assertNotContains(collection, "Додати в кошик")
-        self.assertNotContains(collection, "dytynstvo-large")
-        self.assertNotContains(collection, "dytynstvo-small")
+        self.assertContains(collection, "dytynstvo-large")
+        self.assertContains(collection, "dytynstvo-small")
 
         product = Product.objects.get(sku="COL-DYTYNSTVO")
         rejected = self.client.post(reverse("cart_add"), {"sku": product.sku, "qty": "1"})

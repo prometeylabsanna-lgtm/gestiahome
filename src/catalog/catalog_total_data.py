@@ -272,7 +272,7 @@ BOXES = (
         "sort": 5,
         "is_popular": False,
         "is_coming_soon": True,
-        "clear_collection_images": True,
+        "clear_collection_images": False,
         "text_uk": COMING_SOON_LABEL,
         "text_en": COMING_SOON_LABEL,
         "text_fr": COMING_SOON_FR,

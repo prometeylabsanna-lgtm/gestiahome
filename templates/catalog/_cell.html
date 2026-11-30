@@ -1,3 +1,4 @@
+{% load shop_tags %}
 <div class="catalog-cell-wrap">
   <div class="catalog-cell__wish">
     {% if cell.product.sku in wishlist_skus %}
@@ -8,7 +9,8 @@
   </div>
   <a class="catalog-cell catalog-cell--{{ cell.role }} is-{{ cell.crop }}" href="{{ cell.product.storefront_url }}" style="--name-w: {{ cell.name_width }}px">
     <span class="catalog-cell__media">
-      {% if cell.image %}
+      {% if cell.product.is_coming_soon %}
+      {% elif cell.image %}
         <img src="{{ cell.image.url }}" alt="" width="{% if cell.role == 'feature' %}635{% else %}303{% endif %}" height="{% if cell.role == 'feature' %}770{% else %}342{% endif %}" {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
       {% elif cell.media_item %}
         {% if cell.role == "feature" %}
@@ -20,7 +22,7 @@
     </span>
     <span class="catalog-cell__meta">
       <span class="catalog-cell__name">{{ cell.label }}</span>
-      <span class="catalog-cell__price">{{ cell.price_label }}</span>
+      <span class="catalog-cell__price">{% if cell.product.is_coming_soon %}{% home_price cell.product %}{% else %}{{ cell.price_label }}{% endif %}</span>
     </span>
   </a>
 </div>

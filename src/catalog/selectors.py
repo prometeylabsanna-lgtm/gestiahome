@@ -153,7 +153,7 @@ def filter_categories():
 
 def _cells(surface):
     return (
-        CatalogCell.objects.filter(surface=surface)
+        CatalogCell.objects.filter(surface=surface, is_active=True)
         .select_related("product", "product__category")
         .prefetch_related("product__images", prefetch_public_collections("product__home_collections_as_main"))
         .order_by("sort", "band", "id")
@@ -236,7 +236,7 @@ def pdp_related(product):
 
 def pdp_mobile_cards():
     return list(
-        CatalogCell.objects.filter(surface=CatalogCell.Surface.PDP_MOBILE)
+        CatalogCell.objects.filter(surface=CatalogCell.Surface.PDP_MOBILE, is_active=True)
         .select_related("product")
         .order_by("sort", "id")
     )

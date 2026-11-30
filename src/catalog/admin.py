@@ -192,6 +192,7 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         "stock_status",
         "stock_qty",
         "is_active",
+        "is_coming_soon",
         "is_sale",
     )
     list_display_links = ("name_uk",)
@@ -202,12 +203,14 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
         ("category", CatalogRelatedFilter),
         ("stock_status", CatalogChoicesFilter),
         ("is_active", CatalogBooleanFilter),
+        ("is_coming_soon", CatalogBooleanFilter),
         ("is_sale", CatalogBooleanFilter),
     )
     list_filter_options = {
         "category": {"horizontal": True, "label": "Категорія"},
         "stock_status": {"horizontal": True, "label": "Наявність"},
         "is_active": {"horizontal": True, "label": "Активний"},
+        "is_coming_soon": {"horizontal": True, "label": "Скоро у продажу"},
         "is_sale": {"horizontal": True, "label": "Акція"},
     }
     actions = PRODUCT_ACTIONS
@@ -225,6 +228,7 @@ class ProductAdmin(SlugAdminMixin, GestiaModelAdmin):
             "stock_status",
             "stock_qty",
             "is_active",
+            "is_coming_soon",
             "is_sale",
             "media_kind",
             "card_image",

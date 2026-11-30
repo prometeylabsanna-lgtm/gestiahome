@@ -494,7 +494,7 @@ def cart_add(request):
     if is_rate_limited(request, "cart"):
         return HttpResponse(status=429)
     product = get_object_or_404(Product, sku=request.POST.get("sku", ""), is_active=True)
-    if _no_stock(product):
+    if product.is_coming_soon or _no_stock(product):
         return HttpResponse(status=422)
     try:
         qty = int(request.POST.get("qty", "1"))
@@ -541,7 +541,7 @@ def cart_update(request):
     except (TypeError, ValueError):
         qty = 1
     product = Product.objects.filter(sku=sku, is_active=True).first()
-    if qty > 0 and product is not None and _no_stock(product):
+    if qty > 0 and product is not None and (product.is_coming_soon or _no_stock(product)):
         return HttpResponse(status=422)
     stock_qty = product.stock_qty if product is not None else None
     set_qty(request, sku, qty, stock_qty=stock_qty)

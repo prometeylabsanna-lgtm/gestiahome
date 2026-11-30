@@ -33,7 +33,7 @@
         aria-labelledby="nd-col-{{ item.pk }}"
       >
         <div class="nd-col__small">
-          {% if item.image_small %}
+          {% if item.image_small and not item.product.is_coming_soon %}
             <img
               src="{{ item.image_small.url }}"
               alt="{{ item.alt_small }}"
@@ -44,7 +44,7 @@
           {% endif %}
         </div>
         <div class="nd-col__large">
-          {% if item.image_large %}
+          {% if item.image_large and not item.product.is_coming_soon %}
             <img
               src="{{ item.image_large.url }}"
               alt="{{ item.alt_large }}"

@@ -76,7 +76,7 @@ def lines(request, currency: str):
     removed = []
     for sku, qty in data.items():
         product = by_sku.get(sku)
-        if product is None or not product.is_active:
+        if product is None or not product.is_active or product.is_coming_soon:
             removed.append(sku)
             continue
         qty = int(qty)

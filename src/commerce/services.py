@@ -61,7 +61,12 @@ def _locked_rows(rows, currency):
     priced = []
     for row in rows:
         product = locked.get(row["sku"])
-        if product is None or not product.is_active or product.stock_status == Product.Stock.OUT:
+        if (
+            product is None
+            or not product.is_active
+            or product.is_coming_soon
+            or product.stock_status == Product.Stock.OUT
+        ):
             name = product.name_uk if product is not None else row.get("name") or row["sku"]
             raise OrderValidationError(unavailable_message(name))
         unit = product.amount(currency)

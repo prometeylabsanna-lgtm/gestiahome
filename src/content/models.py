@@ -532,6 +532,8 @@ class HomeCollection(models.Model):
         return collection_meta_description(self)
 
     def gallery_photos(self):
+        if self.product_id and self.product.is_coming_soon:
+            return []
         photos = []
         if self.image_large:
             photos.append({"url": self.image_large.url, "alt": self.alt_large})

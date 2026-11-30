@@ -23,14 +23,14 @@ def _home_collections():
     try:
         rows = list(
             HomeCollection.objects.filter(is_active=True, block__key=HomeBlock.Key.COLLECTIONS)
-            .select_related("category")
+            .select_related("category", "product")
             .order_by("sort", "id")
         )
         if rows:
             return rows
         return list(
             HomeCollection.objects.filter(is_active=True, block__isnull=True)
-            .select_related("category")
+            .select_related("category", "product")
             .order_by("sort", "id")
         )
     except (OperationalError, ProgrammingError):
@@ -129,7 +129,7 @@ def collection_detail(request, slug):
         .exclude(pk=collection.pk)
         .exclude(slug="")
         .exclude(slug__isnull=True)
-        .select_related("category")
+        .select_related("category", "product")
         .order_by("sort", "id")
     )
     menu_item = (

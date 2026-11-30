@@ -201,6 +201,10 @@ def product_detail(request, slug):
 
 
 def _suggest_price(product, currency):
+    if product.is_coming_soon:
+        from src.catalog.catalog_total_data import COMING_SOON_LABEL
+
+        return COMING_SOON_LABEL
     amount = product.price_eur if currency == "eur" else product.price_uah
     whole = int(Decimal(amount or 0).quantize(Decimal("1")))
     text = f"{whole:,}".replace(",", " ")
@@ -208,6 +212,8 @@ def _suggest_price(product, currency):
 
 
 def _suggest_image(product):
+    if product.is_coming_soon:
+        return ""
     if product.card_image:
         return product.card_image.url
     cover = product.cover

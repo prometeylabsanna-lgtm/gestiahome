@@ -262,6 +262,7 @@ class Product(MediaChoice, TimeStampedModel):
     )
     stock_qty = models.PositiveIntegerField("Залишок, шт", default=0)
     is_active = models.BooleanField("Активний", default=True)
+    is_coming_soon = models.BooleanField("Скоро у продажу", default=False)
     is_sale = models.BooleanField("Акція", default=False)
     is_popular = models.BooleanField("Популярний на головній", default=False)
     menu_name_uk = models.CharField("Назва в меню", max_length=200, blank=True)
@@ -395,6 +396,8 @@ class Product(MediaChoice, TimeStampedModel):
 
     @property
     def card_photo_url(self):
+        if self.is_coming_soon:
+            return ""
         if self.card_image:
             return self.card_image.url
         if self.shows_video and self.poster_src:
@@ -408,6 +411,8 @@ class Product(MediaChoice, TimeStampedModel):
 
     @property
     def shows_card_video(self):
+        if self.is_coming_soon:
+            return False
         if self.shows_video:
             return True
         if self.card_image:
@@ -418,6 +423,8 @@ class Product(MediaChoice, TimeStampedModel):
     @property
     def card_media(self):
         """Медіа для картки: власне відео/фото або cover з галереї."""
+        if self.is_coming_soon:
+            return None
         if self.shows_video or self.card_image:
             return self
         return self.cover
@@ -475,6 +482,7 @@ class CatalogCell(models.Model):
     label_uk = models.CharField("Підпис у фреймі", max_length=200, blank=True)
     label_en = models.CharField("Підпис у фреймі (EN)", max_length=200, blank=True)
     label_fr = models.CharField("Підпис у фреймі (FR)", max_length=200, blank=True)
+    is_active = models.BooleanField("Показувати", default=True)
     image = models.ImageField(
         "Фото комірки",
         upload_to="catalog/cells/",

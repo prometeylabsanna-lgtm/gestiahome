@@ -27,6 +27,12 @@ AROMAT_EN = 'Do you remember that childhood excitement when your parents brought
 
 AROMAT_FR = 'Te souviens-tu de ce frisson d’enfance lorsque tes parents rapportaient le sapin de Noël à la maison\xa0? Encore glacé par le froid de l’hiver, légèrement poudré de neige, il diffusait en quelques instants son parfum de résine dans toute la maison. C’était un véritable enchantement\xa0!\nDans la collection «\xa0Parfum d’aiguilles de pin\xa0», nous avons réuni différentes essences de conifères frais — du pin local, si familier, au rare et précieux araucaria d’Australie. Les textures naturelles et les nuances sobres se mêlent pour composer une table où rien n’est superflu.\nRien que l’harmonie de la nature et le parfum de la forêt hivernale de ton enfance…'
 
+DYTYNSTVO_UK = 'Перенесімось у часи, коли здавалось, що свята тривають цілу вічність, батьки завжди молоді, а добра фея приносить подарунки під подушку. Коли сніжинки вирізали з паперу, а мандарини їли виключно взимку перед новорічними святами.\n\nМеталеві коники та справжні цукерки на ялинці — делікатне нагадування про дитячі мрії…\n\nВаші дитячі мрії, до речі, здійснились?\n\nУ колекції «Дитинство» ми зібрали усе, щоб різдвяний стіл став не просто красивим, а й сповненим знайомих символів, теплих історій та рідних спогадів. Знайди у старій коробці новорічних іграшок з дитинства свою улюблену і розкажи про неї своїм дітям, обовʼязково додавши до готової композиції «Дитинство».'
+
+DYTYNSTVO_EN = 'Let us go back to the times when holidays seemed to last an eternity, parents were always young, and a kind fairy left presents under the pillow. When snowflakes were cut from paper, and tangerines were eaten only in winter, just before the New Year celebrations.\n\nMetal horses and real sweets on the Christmas tree — a delicate reminder of childhood dreams…\n\nYour childhood dreams, by the way, did they come true?\n\nIn the “Childhood” collection, we have gathered everything so that the Christmas table becomes not only beautiful, but also filled with familiar symbols, warm stories and treasured memories. Find your favourite ornament in the old box of Christmas toys from your childhood, tell your children about it, and be sure to add it to the finished “Childhood” composition.'
+
+DYTYNSTVO_FR = 'Transportons-nous à l’époque où les fêtes semblaient durer une éternité, où les parents étaient toujours jeunes, et où une bonne fée glissait des cadeaux sous l’oreiller. Quand on découpait des flocons de neige dans du papier, et que l’on mangeait des mandarines uniquement en hiver, juste avant les fêtes de Nouvel An.\n\nDe petits chevaux en métal et de vrais bonbons sur le sapin — un délicat rappel des rêves d’enfance…\n\nVos rêves d’enfance, au fait, se sont-ils réalisés\xa0?\n\nDans la collection «\xa0Enfance\xa0», nous avons réuni tout ce qu’il faut pour que la table de Noël soit non seulement belle, mais aussi remplie de symboles familiers, d’histoires chaleureuses et de souvenirs précieux. Retrouvez dans la vieille boîte de jouets de Noël de votre enfance votre décoration préférée, racontez-la à vos enfants, et n’oubliez pas de l’ajouter à la composition «\xa0Enfance\xa0» déjà prête.'
+
 COMING_SOON_LABEL = 'Coming soon…'
 
 COMING_SOON_FR = 'Bientôt disponible…'
@@ -459,6 +465,9 @@ BOXES = (
         "text_uk": COMING_SOON_LABEL,
         "text_en": COMING_SOON_LABEL,
         "text_fr": COMING_SOON_FR,
+        "story_uk": DYTYNSTVO_UK,
+        "story_en": DYTYNSTVO_EN,
+        "story_fr": DYTYNSTVO_FR,
         "box_items_uk": "",
         "box_items_en": "",
         "box_items_fr": "",

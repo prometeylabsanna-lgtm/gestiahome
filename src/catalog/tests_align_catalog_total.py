@@ -154,7 +154,10 @@ class AlignCatalogTotalTests(TestCase):
         self.assertNotIn("«", collection.title_fr)
         self.assertEqual(collection.text_uk, COMING_SOON_LABEL)
         self.assertEqual(collection.text_en, COMING_SOON_LABEL)
-        self.assertEqual(collection.story_fr, COMING_SOON_FR)
+        self.assertEqual(
+            collection.story_fr,
+            sanitize_rich_html(next(box["story_fr"] for box in BOXES if box["sku"] == "COL-DYTYNSTVO")),
+        )
         self.assertIn("dytynstvo-large", collection.image_large.name)
         self.assertIn("dytynstvo-small", collection.image_small.name)
         self.assertTrue(childhood.card_image)

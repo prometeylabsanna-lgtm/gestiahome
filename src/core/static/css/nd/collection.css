@@ -151,7 +151,7 @@
   display: block;
   font-family: var(--nd-sans);
   font-weight: 400;
-  font-size: var(--nd-colp-fs-label);
+  font-size: max(13px, calc(var(--nd-colp-fs-label) * var(--colp-fit, 1)));
   line-height: 1.1;
   letter-spacing: var(--nd-ls-02);
   margin-bottom: 4px;
@@ -159,17 +159,17 @@
 
 .nd-colp__name {
   display: block;
-  font-size: var(--nd-colp-fs-title);
+  font-size: max(28px, calc(var(--nd-colp-fs-title) * var(--colp-fit, 1)));
   line-height: 1;
   white-space: pre-line;
 }
 
 .nd-colp__story {
-  margin-top: clamp(24px, 2.8vw, 40px);
+  margin-top: calc(clamp(24px, 2.8vw, 40px) * var(--colp-fit, 1));
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  font-size: var(--nd-colp-fs-story);
+  gap: max(8px, calc(16px * var(--colp-fit, 1)));
+  font-size: max(13px, calc(var(--nd-colp-fs-story) * var(--colp-fit, 1)));
   line-height: 1.45;
   letter-spacing: var(--nd-ls-02);
   color: var(--nd-ink);
@@ -186,17 +186,17 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: max(8px, calc(16px * var(--colp-fit, 1)));
 }
 
 .nd-colp__price {
-  margin: clamp(28px, 3.3vw, 40px) 0 0;
-  font-size: var(--nd-fs-22);
+  margin: calc(clamp(28px, 3.3vw, 40px) * var(--colp-fit, 1)) 0 0;
+  font-size: max(17px, calc(var(--nd-fs-22) * var(--colp-fit, 1)));
   letter-spacing: var(--nd-ls-01);
 }
 
 .nd-colp__actions {
-  margin-top: 16px;
+  margin-top: calc(16px * var(--colp-fit, 1));
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
@@ -204,7 +204,7 @@
 }
 
 .nd-colp__actions--solo {
-  margin-top: clamp(28px, 3.3vw, 40px);
+  margin-top: calc(clamp(28px, 3.3vw, 40px) * var(--colp-fit, 1));
 }
 
 .nd-colp__cart-form {
@@ -217,7 +217,7 @@
 
 .nd-colp__cart,
 .nd-colp__box-link {
-  height: 48px;
+  height: max(36px, calc(48px * var(--colp-fit, 1)));
   padding: 0 20px;
   display: flex;
   align-items: center;
@@ -269,7 +269,7 @@
 }
 
 .nd-colp-addons {
-  padding-top: clamp(40px, 4.4vw, 64px);
+  padding-top: calc(clamp(40px, 4.4vw, 64px) * var(--colp-fit, 1));
 }
 
 .nd-colp-addons__title {
@@ -278,13 +278,13 @@
   font-family: var(--nd-serif);
   font-weight: 300;
   text-transform: uppercase;
-  font-size: var(--nd-colp-fs-addon);
+  font-size: max(20px, calc(var(--nd-colp-fs-addon) * var(--colp-fit, 1)));
   line-height: 1;
   letter-spacing: var(--nd-ls-04);
 }
 
 .nd-colp-addons__list {
-  margin: 24px 0 0;
+  margin: calc(24px * var(--colp-fit, 1)) 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--nd-cat-border);
@@ -294,7 +294,7 @@
   display: flex;
   align-items: center;
   gap: clamp(16px, 2.1vw, 30px);
-  padding: 16px 0;
+  padding: max(4px, calc(16px * var(--colp-fit, 1))) 0;
   border-bottom: 1px solid var(--nd-cat-border);
 }
 
@@ -317,7 +317,7 @@
 
 .nd-colp-addons__img {
   flex: none;
-  width: var(--nd-colp-addon-img);
+  width: max(44px, calc(var(--nd-colp-addon-img) * var(--colp-fit, 1)));
   aspect-ratio: 1 / 1;
   object-fit: cover;
   background: var(--nd-gallery-wash);
@@ -333,7 +333,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: clamp(15px, 1.25vw, 18px);
+  font-size: max(13px, calc(clamp(15px, 1.25vw, 18px) * var(--colp-fit, 1)));
   line-height: 1.3;
   letter-spacing: var(--nd-ls-02);
 }
@@ -354,7 +354,7 @@
 }
 
 .nd-colp-addons__add {
-  height: 48px;
+  height: max(32px, calc(48px * var(--colp-fit, 1)));
   padding: 0 20px;
   border: 1px solid var(--nd-ink);
   background: none;
@@ -594,9 +594,20 @@
     width: 100%;
   }
 
-  .nd-colp__side {
+  /* Права колонка: sticky і висота екрана лише коли collection.js підібрав
+     масштаб --colp-fit і все влізло (data-colp-fit="on"). Інакше звичайний потік. */
+  .nd-colp__main[data-colp-fit="on"] > .nd-colp__side {
     position: sticky;
     top: var(--nd-colp-sticky-top);
+    height: var(--colp-avail);
+  }
+
+  .nd-colp__main[data-colp-fit="on"] > .nd-colp__side > * {
+    flex: none;
+  }
+
+  .nd-colp__main[data-colp-fit="on"] .nd-colp-addons {
+    margin-top: auto;
   }
 
   .nd-colp-others__list {

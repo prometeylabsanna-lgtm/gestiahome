@@ -1,6 +1,7 @@
 (function () {
   var KEY_REGION = "gestia.region";
   var KEY_NEXT = "gestia.region.next";
+  var KEY_DISMISS = "gestia.region.dismissed";
   var header = document.querySelector("[data-nd-header]");
   if (!header) return;
 
@@ -149,8 +150,12 @@
     region.querySelectorAll("[data-region-step]").forEach(function (node) {
       node.hidden = node.getAttribute("data-region-step") !== step;
     });
-    var closeBtn = region.querySelector("[data-region-close]");
-    if (closeBtn) closeBtn.hidden = !regionChosen();
+  }
+
+  function dismissRegion() {
+    if (!region || region.hidden) return;
+    setRegion(false);
+    if (!regionChosen()) writeSession(KEY_DISMISS, "1");
   }
 
   function setRegion(open, step) {
@@ -218,9 +223,7 @@
   if (region) {
     var closeBtn = region.querySelector("[data-region-close]");
     if (closeBtn) {
-      closeBtn.addEventListener("click", function () {
-        if (regionChosen()) setRegion(false);
-      });
+      closeBtn.addEventListener("click", dismissRegion);
     }
 
     var confirmBtn = region.querySelector("[data-region-confirm]");
@@ -260,7 +263,7 @@
     setMobileSearch(false);
     setDeskSearch(false);
     if (burger && !burger.hidden) setBurger(false);
-    if (region && !region.hidden && regionChosen()) setRegion(false);
+    dismissRegion();
   });
 
   function setMenuGroup(group, open) {
@@ -322,14 +325,14 @@
   document.addEventListener("click", function (event) {
     if (!region || region.hidden) return;
     if (event.target.closest("[data-region]") || event.target.closest("[data-region-open]")) return;
-    if (regionChosen()) setRegion(false);
+    dismissRegion();
   });
 
   var nextStep = readSession(KEY_NEXT);
   if (nextStep === "lang" && region) {
     writeSession(KEY_NEXT, null);
     setRegion(true, "lang");
-  } else if (!regionChosen() && region) {
+  } else if (!regionChosen() && !readSession(KEY_DISMISS) && region) {
     setRegion(true, "confirm");
   }
 })();

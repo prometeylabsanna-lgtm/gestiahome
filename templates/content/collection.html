@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n shop_tags static richtext ui_tags %}
+{% load i18n seo_tags shop_tags static richtext ui_tags %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/nd/collection.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/nd/collection.css' %}">
 {% endblock %}
 {% block extra_js %}
-  <script src="{% static 'js/nd/collection.js' %}" defer></script>
+  <script src="{% static_v 'js/nd/collection.js' %}" defer></script>
 {% endblock %}
 {% block title %}{{ collection.seo_title }}{% endblock %}
 {% block description %}{{ collection.seo_description }}{% endblock %}

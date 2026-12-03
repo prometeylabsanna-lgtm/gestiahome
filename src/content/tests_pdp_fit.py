@@ -61,3 +61,12 @@ class RegionDialogContractTests(TestCase):
         self.assertEqual(js.count("dismissRegion();"), 2)  # Esc і клік поза вікном
         self.assertNotIn("closeBtn.hidden", js)
         self.assertIn("gestia.region.dismissed", js)
+
+
+class StaticVersionTagTests(TestCase):
+    def test_collection_and_header_assets_are_versioned(self):
+        home = self.client.get(reverse("home")).content.decode()
+        self.assertRegex(home, r'/static/js/nd/header\.js\?v=[0-9a-f]{12}"')
+        page = self.client.get("/kolektsiia/kvitka-dusha/").content.decode()
+        self.assertRegex(page, r'/static/css/nd/collection\.css\?v=[0-9a-f]{12}"')
+        self.assertRegex(page, r'/static/js/nd/collection\.js\?v=[0-9a-f]{12}"')

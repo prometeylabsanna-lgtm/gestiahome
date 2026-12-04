@@ -106,6 +106,20 @@ class MonobankWebhookTests(TestCase):
         self.assertIsNone(self.order.paid_at)
         self.assertEqual(send_mock.call_count, 0)
 
+    def test_invalid_webhooks_fetch_pubkey_at_most_once(self):
+        body = self._body()
+        other = ec.generate_private_key(ec.SECP256R1())
+        signature = self._sign(body, other)
+        with patch(
+            "src.commerce.payments.monobank.requests.get",
+            return_value=self._pubkey_response(),
+        ) as get_mock:
+            first = self._post(body, signature)
+            second = self._post(body, signature)
+        self.assertEqual(first.status_code, 400)
+        self.assertEqual(second.status_code, 400)
+        self.assertLessEqual(get_mock.call_count, 1)
+
     def test_repeat_webhook_stays_paid_without_second_telegram(self):
         body = self._body()
         signature = self._sign(body)

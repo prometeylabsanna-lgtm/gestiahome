@@ -25,7 +25,9 @@ logger = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 10
 _PUBKEY_CACHE_KEY = "monobank:merchant:pubkey"
+_PUBKEY_REFETCH_KEY = "monobank:merchant:pubkey:refetch"
 _PUBKEY_TTL = 24 * 60 * 60
+_PUBKEY_REFETCH_TTL = 300
 _CARD_CURRENCY = "uah"
 _PAGE_HOSTS = frozenset({"pay.monobank.ua", "pay.mbnk.biz"})
 _PAID = frozenset({"success"})
@@ -259,6 +261,10 @@ def _signature_ok(body: bytes, x_sign: str) -> bool:
     pem = bytes(cached) if isinstance(cached, (bytes, bytearray)) else None
     if pem and _verify(body, x_sign, pem):
         return True
+    if pem is not None and not cache.add(_PUBKEY_REFETCH_KEY, 1, _PUBKEY_REFETCH_TTL):
+        return False
+    if pem is None:
+        cache.add(_PUBKEY_REFETCH_KEY, 1, _PUBKEY_REFETCH_TTL)
     fresh = _fetch_pubkey()
     if not fresh:
         return False

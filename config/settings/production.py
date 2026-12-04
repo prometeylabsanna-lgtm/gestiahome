@@ -6,12 +6,19 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *  # noqa: F403
 from .base import ADMIN_URL as _ADMIN_URL
 from .base import LIQPAY_SANDBOX as _LIQPAY_SANDBOX
+from .base import MONOBANK_TOKEN as _MONOBANK_TOKEN
+from .base import PAYMENT_PROVIDER as _PAYMENT_PROVIDER
 from .base import SECRET_KEY as _BASE_SECRET_KEY
 
 DEBUG = False
 
 if not (_BASE_SECRET_KEY or "").strip():
     raise ImproperlyConfigured("SECRET_KEY is required for production settings.")
+
+if _PAYMENT_PROVIDER == "monobank" and not (_MONOBANK_TOKEN or "").strip():
+    raise ImproperlyConfigured(
+        "MONOBANK_TOKEN is required in production when PAYMENT_PROVIDER=monobank."
+    )
 
 if _LIQPAY_SANDBOX:
     raise ImproperlyConfigured("LIQPAY_SANDBOX must be off in production")

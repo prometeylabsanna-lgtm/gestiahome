@@ -24,8 +24,11 @@ def send_telegram_message(text: str) -> bool:
         )
         response.raise_for_status()
         return True
-    except requests.RequestException:
-        logger.exception("Не вдалося надіслати Telegram-сповіщення")
+    except requests.RequestException as exc:
+        logger.warning(
+            "Не вдалося надіслати Telegram-сповіщення (%s)",
+            type(exc).__name__,
+        )
         return False
 
 

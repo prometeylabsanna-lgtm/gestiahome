@@ -371,7 +371,7 @@ def thanks(request):
 @never_cache
 @require_GET
 def order_pay(request, number):
-    # Session-gated retry. Failed with stock → new payment_ref. Without stock → no LiqPay form.
+    # Сесія власника. Monobank — 302 на сторінку банку, LiqPay — форма. Помилка банку без 500.
     done = request.session.get("orders_done")
     if not isinstance(done, list) or number not in done:
         return HttpResponseRedirect(f"{reverse('thanks')}?kind=order")
@@ -383,21 +383,20 @@ def order_pay(request, number):
     payload = payments.build_checkout(order, request)
     if order.payment_status == Order.PayStatus.PAID:
         return HttpResponseRedirect(f"{reverse('thanks')}?kind=order&number={order.number}")
-    blocked = bool(payload.get("stock_blocked"))
+    redirect_url = str(payload.get("redirect_url") or "").strip()
+    if redirect_url:
+        return HttpResponseRedirect(redirect_url)
+    blocked = bool(payload.get("stock_blocked") or payload.get("pay_unavailable"))
     return render(
         request,
         "commerce/pay.html",
         {
             "order": order,
-            "checkout_url": payload["checkout_url"],
-            "data": payload["data"],
-            "signature": payload["signature"],
+            "checkout_url": payload.get("checkout_url", ""),
+            "data": payload.get("data", ""),
+            "signature": payload.get("signature", ""),
             "pay_blocked": blocked,
-            "pay_error": (
-                text_or_default("checkout_pay_unavailable")
-                if blocked
-                else ""
-            ),
+            "pay_error": text_or_default("checkout_pay_unavailable") if blocked else "",
         },
     )
 
@@ -411,6 +410,17 @@ def liqpay_callback(request):
         request.POST.get("data", ""),
         request.POST.get("signature", ""),
     )
+    return HttpResponse(body, status=status)
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+def monobank_webhook(request):
+    # X-Sign перевіряється в адаптері до будь-якої зміни замовлення.
+    from src.commerce.payments.monobank import handle_webhook
+
+    status, body = handle_webhook(request.body, request.headers.get("X-Sign", ""))
     return HttpResponse(body, status=status)
 
 

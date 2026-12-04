@@ -4,6 +4,7 @@ import logging
 import requests
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import transaction
 
 logger = logging.getLogger("src.commerce")
 REQUEST_TIMEOUT = 5
@@ -30,6 +31,21 @@ def send_telegram_message(text: str) -> bool:
 
 def _esc(value) -> str:
     return html.escape(str(value or ""))
+
+
+def _telegram_on(flag: str) -> bool:
+    """Немає запису налаштувань — вважати канал увімкненим. Пошта від цього не залежить."""
+    from django.db.utils import OperationalError, ProgrammingError
+
+    from src.content.models import SiteSettings
+
+    try:
+        site = SiteSettings.load()
+    except (OperationalError, ProgrammingError, SiteSettings.DoesNotExist):
+        return True
+    if site is None:
+        return True
+    return bool(getattr(site, flag, True))
 
 
 def _mail_lang(order) -> str:
@@ -85,7 +101,8 @@ def notify_order(order_id: int):
     lines.append(_esc(order.get_delivery_method_display()))
     lines.append(_esc(order.delivery_address))
     lines.append(_esc(order.get_payment_status_display()))
-    send_telegram_message("\n".join(lines))
+    if _telegram_on("telegram_notify_orders"):
+        send_telegram_message("\n".join(lines))
     if settings.ORDER_NOTIFY_EMAIL:
         send_mail(
             subject=f"Замовлення {order.number}",
@@ -132,7 +149,8 @@ def notify_inquiry(inquiry_id: int):
         lines.append(f"{_esc(inquiry.product_name)} · {_esc(inquiry.sku)}")
     if inquiry.message:
         lines.append(_esc(inquiry.message))
-    send_telegram_message("\n".join(lines))
+    if _telegram_on("telegram_notify_leads"):
+        send_telegram_message("\n".join(lines))
     if settings.ORDER_NOTIFY_EMAIL:
         send_mail(
             subject=inquiry.get_kind_display(),
@@ -151,3 +169,50 @@ def notify_inquiry(inquiry_id: int):
             recipient_list=[settings.ORDER_NOTIFY_EMAIL],
             fail_silently=True,
         )
+
+
+def notify_payment(order_id: int) -> None:
+    from src.commerce.models import Order
+
+    try:
+        order = Order.objects.get(pk=order_id)
+    except Order.DoesNotExist:
+        return
+    if not _telegram_on("telegram_notify_orders"):
+        return
+    if order.payment_status == Order.PayStatus.PAID:
+        state = "Оплачено"
+    elif order.payment_status == Order.PayStatus.FAILED:
+        state = "Помилка оплати"
+    else:
+        return
+    text = "\n".join(
+        [
+            f"<b>Оплата замовлення №{_esc(order.number)} — {state}</b>",
+            _esc(order.customer_name),
+            _esc(order.phone),
+            f"{_esc(order.total)} {_esc(order.currency)}",
+        ]
+    )
+    send_telegram_message(text)
+
+
+def schedule_payment_notify(order_id: int) -> None:
+    def _send(oid=order_id):
+        try:
+            notify_payment(oid)
+        except Exception:
+            logger.exception("Не вдалося надіслати сповіщення про оплату order=%s", oid)
+
+    transaction.on_commit(_send)
+
+
+def schedule_payment_transition(previous: str, current: str, order_id: int) -> None:
+    """Лише реальний перехід AWAITING→PAID або AWAITING→FAILED. Повтор не дублює."""
+    from src.commerce.models import Order
+
+    if previous != Order.PayStatus.AWAITING:
+        return
+    if current not in (Order.PayStatus.PAID, Order.PayStatus.FAILED):
+        return
+    schedule_payment_notify(order_id)

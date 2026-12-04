@@ -46,7 +46,7 @@ class AdminUkrainianLabelsTests(TestCase):
         self.assertEqual(Product._meta.get_field("seo_title_uk").verbose_name, "SEO-заголовок")
         self.assertEqual(SiteSettings._meta.get_field("email").verbose_name, "Електронна пошта")
         self.assertEqual(Order._meta.get_field("email").verbose_name, "Електронна пошта")
-        self.assertEqual(Order._meta.get_field("payment_txn").verbose_name, "ID платежу LiqPay")
+        self.assertEqual(Order._meta.get_field("payment_txn").verbose_name, "Номер транзакції")
         self.assertEqual(HomeCollectionImage._meta.get_field("alt_uk").verbose_name, "Alt-текст")
         self.assertEqual(
             HomeCollection._meta.get_field("box_items_en").help_text,

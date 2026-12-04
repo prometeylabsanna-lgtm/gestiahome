@@ -60,14 +60,20 @@ class Order(models.Model):
         default=PayStatus.UNPAID,
     )
     payment_ref = models.CharField(
-        "ID замовлення LiqPay",
+        "Код оплати Монобанку",
         max_length=64,
         blank=True,
         default="",
         db_index=True,
     )
-    payment_txn = models.CharField("ID платежу LiqPay", max_length=64, blank=True, default="")
-    payment_raw_status = models.CharField("Статус LiqPay", max_length=64, blank=True, default="")
+    payment_url = models.CharField(
+        "Посилання на оплату",
+        max_length=500,
+        blank=True,
+        default="",
+    )
+    payment_txn = models.CharField("Номер транзакції", max_length=64, blank=True, default="")
+    payment_raw_status = models.CharField("Статус від банку", max_length=64, blank=True, default="")
     paid_at = models.DateTimeField("Оплачено о", null=True, blank=True)
     stock_held = models.BooleanField("Залишок у резерві", default=False)
     stock_released = models.BooleanField("Резерв знято", default=False)

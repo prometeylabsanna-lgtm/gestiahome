@@ -19,6 +19,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from src.commerce.models import Order
+from src.commerce.notify import schedule_payment_transition
 from src.commerce.stock_hold import rehold_stock, release_held_stock
 
 logger = logging.getLogger(__name__)
@@ -260,6 +261,7 @@ def handle_callback(data: str, signature: str) -> tuple[int, str]:
 
         if order.payment_method != Order.Payment.CARD:
             return 400, "not card"
+        previous_status = order.payment_status
 
         # Never overwrite payment_ref with callback order_id (may be an older attempt).
         order.payment_raw_status = status
@@ -304,6 +306,7 @@ def handle_callback(data: str, signature: str) -> tuple[int, str]:
                 order.payment_txn = txn[:64]
                 fields.append("payment_txn")
             order.save(update_fields=fields)
+            schedule_payment_transition(previous_status, order.payment_status, order.pk)
             return 200, "OK"
 
         # failure/error/reversed: only current attempt (payment_ref) may mark failed
@@ -316,6 +319,7 @@ def handle_callback(data: str, signature: str) -> tuple[int, str]:
                     fields.append("payment_txn")
                 release_held_stock(order)
             order.save(update_fields=fields)
+            schedule_payment_transition(previous_status, order.payment_status, order.pk)
             return 200, "OK"
 
         # processing / wait_accept / 3ds_verify / etc. — stay awaiting, record raw only

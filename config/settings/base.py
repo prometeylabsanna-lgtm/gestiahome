@@ -125,6 +125,20 @@ LIQPAY_PUBLIC_KEY = str(config("LIQPAY_PUBLIC_KEY", default="") or "").strip()
 LIQPAY_PRIVATE_KEY = str(config("LIQPAY_PRIVATE_KEY", default="") or "").strip()
 LIQPAY_SANDBOX = config("LIQPAY_SANDBOX", default=False, cast=bool)
 LIQPAY_ALLOW_SHA1_FALLBACK = config("LIQPAY_ALLOW_SHA1_FALLBACK", default=True, cast=bool)
+# monobank | liqpay. Порожній токен активного провайдера вимикає картку, checkout не падає.
+_payment_provider = str(config("PAYMENT_PROVIDER", default="monobank") or "").strip().lower()
+PAYMENT_PROVIDER = _payment_provider if _payment_provider in {"monobank", "liqpay"} else "monobank"
+MONOBANK_TOKEN = str(config("MONOBANK_TOKEN", default="") or "").strip()
+_monobank_api = str(config("MONOBANK_API_BASE", default="https://api.monobank.ua") or "").strip().rstrip("/")
+MONOBANK_API_BASE = _monobank_api or "https://api.monobank.ua"
+_monobank_validity = str(config("MONOBANK_INVOICE_VALIDITY", default="86400") or "").strip()
+try:
+    MONOBANK_INVOICE_VALIDITY = int(_monobank_validity) if _monobank_validity else 86400
+except ValueError:
+    MONOBANK_INVOICE_VALIDITY = 86400
+if MONOBANK_INVOICE_VALIDITY <= 0:
+    MONOBANK_INVOICE_VALIDITY = 86400
+MONOBANK_BASKET_TAX_IDS = str(config("MONOBANK_BASKET_TAX_IDS", default="") or "").strip()
 
 # Тимчасовий залишок активних товарів, доки адміністратор не виставить реальні кількості.
 STOCK_PLACEHOLDER_QTY = 10
@@ -177,7 +191,7 @@ CSP_POLICY = "; ".join(
     [
         "default-src 'self'",
         "base-uri 'self'",
-        "form-action 'self' https://www.liqpay.ua",
+        "form-action 'self' https://www.liqpay.ua https://pay.monobank.ua",
         "frame-ancestors 'none'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

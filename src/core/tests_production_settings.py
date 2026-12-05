@@ -33,6 +33,8 @@ def _isolated_env(**extra: str) -> dict[str, str]:
         "LIQPAY_SANDBOX": "0",
         "LIQPAY_PUBLIC_KEY": "",
         "LIQPAY_PRIVATE_KEY": "",
+        "PAYMENT_PROVIDER": "monobank",
+        "MONOBANK_TOKEN": "dummy-token-for-settings-import-test",
         "SECURE_SSL_REDIRECT": "0",
         "SECURE_HSTS_SECONDS": "0",
         "SECURE_HSTS_INCLUDE_SUBDOMAINS": "0",
@@ -145,6 +147,22 @@ class ProductionSettingsImportTests(SimpleTestCase):
         result = _run("import config.settings.production\n", ADMIN_URL="admin/")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("ADMIN_URL", result.stderr)
+
+    def test_monobank_token_required_in_production(self):
+        missing = _run(
+            "import config.settings.production\n",
+            PAYMENT_PROVIDER="monobank",
+            MONOBANK_TOKEN="",
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("ImproperlyConfigured", missing.stderr)
+        self.assertIn("MONOBANK_TOKEN", missing.stderr)
+        liqpay = _run(
+            "import config.settings.production\n",
+            PAYMENT_PROVIDER="liqpay",
+            MONOBANK_TOKEN="",
+        )
+        self.assertEqual(liqpay.returncode, 0, msg=liqpay.stderr)
 
     def test_smtp_when_email_host_set(self):
         result = _run(_PRINT_FLAGS, EMAIL_HOST="smtp.example.com")

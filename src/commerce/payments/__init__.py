@@ -1,15 +1,23 @@
-"""Card payment providers. Views call only these helpers — no LiqPay branching outside."""
+"""Карткові провайдери. View викликає лише цей фасад."""
 
 from __future__ import annotations
 
-from src.commerce.payments import liqpay
+from django.conf import settings
 
-# LiqPay accepts UAH only; EUR card checkout is disabled (same as keys missing).
+from src.commerce.payments import liqpay, monobank
+
 _CARD_CURRENCY = "uah"
 
 
+def _active():
+    name = str(getattr(settings, "PAYMENT_PROVIDER", "monobank") or "").strip().lower()
+    if name == "liqpay":
+        return liqpay
+    return monobank
+
+
 def card_enabled(currency: str | None = None) -> bool:
-    if not liqpay.enabled():
+    if not _active().enabled():
         return False
     if currency is not None and str(currency).lower() != _CARD_CURRENCY:
         return False
@@ -17,7 +25,7 @@ def card_enabled(currency: str | None = None) -> bool:
 
 
 def build_checkout(order, request) -> dict:
-    return liqpay.build_checkout(order, request)
+    return _active().build_checkout(order, request)
 
 
 def ensure_payment_ref(order) -> str:
@@ -25,6 +33,7 @@ def ensure_payment_ref(order) -> str:
 
 
 def handle_callback(data: str, signature: str) -> tuple[int, str]:
+    # Колбек LiqPay лишається робочим, навіть коли нові оплати йдуть у Monobank.
     return liqpay.handle_callback(data, signature)
 
 

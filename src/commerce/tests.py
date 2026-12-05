@@ -194,7 +194,11 @@ class CheckoutTests(TestCase):
         )
         self.assertNotIn("novaposhta", html.lower())
 
-    @override_settings(LIQPAY_PUBLIC_KEY="test_pub", LIQPAY_PRIVATE_KEY="test_priv")
+    @override_settings(
+        PAYMENT_PROVIDER="liqpay",
+        LIQPAY_PUBLIC_KEY="test_pub",
+        LIQPAY_PRIVATE_KEY="test_priv",
+    )
     def test_checkout_joins_city_and_branch(self):
         session = self.client.session
         session["cart"] = {"SNIH": 1}

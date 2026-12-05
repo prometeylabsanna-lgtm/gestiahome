@@ -26,6 +26,7 @@ from src.commerce.payments import liqpay as lp
 
 
 LIQPAY_ON = override_settings(
+    PAYMENT_PROVIDER="liqpay",
     LIQPAY_PUBLIC_KEY="test_pub",
     LIQPAY_PRIVATE_KEY="test_priv",
     LIQPAY_SANDBOX=False,

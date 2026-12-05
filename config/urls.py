@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
+from src.commerce.views import monobank_webhook
 from src.core.sitemaps import SITEMAPS
 from src.core.views import (
     chrome_css,
@@ -32,6 +33,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("i18n/setlang/", set_language, name="set_language"),
     path("i18n/setcurrency/", set_currency, name="set_currency"),
+    path("payments/monobank/webhook/", monobank_webhook, name="monobank_webhook"),
 ]
 
 urlpatterns += i18n_patterns(

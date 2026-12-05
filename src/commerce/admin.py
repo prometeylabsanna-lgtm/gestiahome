@@ -42,6 +42,7 @@ class OrderAdmin(GestiaModelAdmin):
         "created_at",
         "total",
         "payment_ref",
+        "payment_url",
         "payment_txn",
         "payment_raw_status",
         "paid_at",

@@ -1,10 +1,13 @@
+from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from src.catalog.models import Product
 from src.commerce.np_models import NovaPoshtaCity, NovaPoshtaSyncState, NovaPoshtaWarehouse
 
 __all__ = [
+    "EmailSubscriber",
     "Inquiry",
     "NovaPoshtaCity",
     "NovaPoshtaSyncState",
@@ -14,7 +17,14 @@ __all__ = [
 ]
 
 
+TTN_VALIDATOR = RegexValidator(r"^\d{10,20}$", "Номер накладної — від 10 до 20 цифр.")
+
+
 class Order(models.Model):
+    class Shipping(models.TextChoices):
+        NEW = "new", "Нове"
+        SHIPPED = "shipped", "Відправлено"
+
     class Source(models.TextChoices):
         CART = "cart", _("Кошик")
         BUY_NOW = "buy_now", _("Замовити одразу")
@@ -82,6 +92,26 @@ class Order(models.Model):
     total = models.DecimalField("Сума", max_digits=12, decimal_places=2)
     consent = models.BooleanField("Згода", default=False)
     created_at = models.DateTimeField("Створено", auto_now_add=True)
+    shipping_status = models.CharField(
+        "Статус відправки",
+        max_length=16,
+        choices=Shipping.choices,
+        default=Shipping.NEW,
+    )
+    ttn = models.CharField(
+        "Номер накладної (ТТН)",
+        max_length=20,
+        blank=True,
+        default="",
+        validators=[TTN_VALIDATOR],
+        help_text="Лише цифри. Потрібен для листа «Відправлено».",
+    )
+    confirm_email_sent_at = models.DateTimeField(
+        "Лист «Замовлення прийнято» надіслано", null=True, blank=True
+    )
+    shipped_email_sent_at = models.DateTimeField(
+        "Лист «Відправлено» надіслано", null=True, blank=True
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -147,3 +177,28 @@ class Inquiry(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()} · {self.name}"
+
+
+class EmailSubscriber(models.Model):
+    """Адреса, яку залишили заради знижки. Одержувач промолиста."""
+
+    email = models.EmailField("Електронна пошта")
+    source = models.CharField("Звідки", max_length=32, blank=True, default="")
+    created_at = models.DateTimeField("Додано", auto_now_add=True)
+    promo_sent_at = models.DateTimeField("Промолист надіслано", null=True, blank=True)
+    unsubscribed_at = models.DateTimeField("Відписано", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Підписник"
+        verbose_name_plural = "Підписники"
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="commerce_subscriber_email_lower_uniq"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.email

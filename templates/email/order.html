@@ -1,0 +1,19 @@
+{% extends "email/base.html" %}
+{% block body %}
+      {% with paragraphs=intro %}{% include "email/_paragraphs.html" %}{% endwith %}
+      {% if accepted %}<p style="margin:0 0 14px;font-size:16px;line-height:25px;font-weight:700;color:{{ c.text }};">{{ accepted }}</p>{% endif %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
+        <tr><td bgcolor="{{ c.box }}" style="background-color:{{ c.box }};border:1px solid {{ c.box_border }};padding:8px 20px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          {% for label, value in rows %}
+            <tr>
+              <td valign="top" style="white-space:nowrap;padding:10px 12px 10px 0;font-size:14px;line-height:20px;color:{{ c.muted }};{% if not forloop.last %}border-bottom:1px solid {{ c.rule }};{% endif %}">{{ label }}</td>
+              <td valign="top" align="right" style="padding:10px 0;font-size:16px;line-height:22px;font-weight:700;color:{{ c.text }};text-align:right;{% if not forloop.last %}border-bottom:1px solid {{ c.rule }};{% endif %}">{{ value }}</td>
+            </tr>
+          {% endfor %}
+          </table>
+        </td></tr>
+      </table>
+      {% with paragraphs=outro %}{% include "email/_paragraphs.html" %}{% endwith %}
+      <div style="font-size:16px;line-height:24px;color:{{ c.text }};">{% if signoff %}{{ signoff }}<br>{% endif %}<strong>{{ signoff_name }}</strong></div>
+{% endblock %}

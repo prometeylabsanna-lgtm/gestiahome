@@ -1,0 +1,9 @@
+{% extends "email/base.html" %}
+{% block body %}
+      {% with paragraphs=intro %}{% include "email/_paragraphs.html" %}{% endwith %}
+      {% if status %}<p style="margin:0 0 14px;font-size:16px;line-height:25px;font-weight:700;color:{{ c.text }};">{{ status }}</p>{% endif %}
+      <p style="margin:0 0 16px;font-size:16px;line-height:25px;color:{{ c.text }};">{{ ttn_label }} <strong style="letter-spacing:1px;">{{ ttn }}</strong></p>
+      {% if button %}{% include "email/_button.html" with url=button_url label=button %}{% endif %}
+      {% with paragraphs=outro %}{% include "email/_paragraphs.html" %}{% endwith %}
+      <div style="font-size:16px;line-height:24px;color:{{ c.text }};">{% if signoff %}{{ signoff }}<br>{% endif %}<strong>{{ signoff_name }}</strong></div>
+{% endblock %}

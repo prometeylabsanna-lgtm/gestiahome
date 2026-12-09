@@ -1,0 +1,24 @@
+{% extends "email/base.html" %}
+{% block body %}
+      {% if eyebrow %}<div align="center" style="text-align:center;font-size:12px;line-height:18px;letter-spacing:4px;color:{{ c.gold }};margin:0 0 20px;">{{ eyebrow }}</div>{% endif %}
+      {% if headline %}<h1 class="gh-h1" style="margin:0 0 14px;text-align:center;font-size:30px;line-height:38px;font-weight:700;color:{{ c.text }};">{{ headline }}</h1>{% endif %}
+      {% if subheadline %}<div style="margin:0 0 26px;text-align:center;font-size:17px;line-height:24px;font-weight:700;color:{{ c.text }};">{{ subheadline }}</div>{% endif %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="{{ c.rule }}" style="height:1px;line-height:1px;font-size:1px;background-color:{{ c.rule }};">&nbsp;</td></tr></table>
+      <div style="height:26px;line-height:26px;font-size:1px;">&nbsp;</div>
+      {% include "email/_paragraphs.html" %}
+      {% if code %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px;">
+        <tr><td align="center" bgcolor="{{ c.box }}" style="background-color:{{ c.box }};border:1px solid {{ c.box_border }};padding:28px 20px;">
+          {% if discount %}<div style="font-size:40px;line-height:46px;font-weight:600;color:{{ c.text }};">{{ discount }}</div>{% endif %}
+          {% if code_label %}<div style="margin-top:10px;font-size:14px;line-height:20px;color:{{ c.muted }};">{{ code_label }}</div>{% endif %}
+          <div style="margin-top:8px;font-size:24px;line-height:30px;font-weight:700;letter-spacing:1px;color:{{ c.text }};">{{ code }}</div>
+        </td></tr>
+      </table>
+      {% endif %}
+      {% if button %}{% include "email/_button.html" with url=button_url label=button %}{% endif %}
+      {% if quote %}<p style="margin:0 0 22px;text-align:center;font-size:16px;line-height:25px;font-style:italic;color:{{ c.text }};">{{ quote }}</p>{% endif %}
+      <div align="center" style="text-align:center;font-size:16px;line-height:24px;color:{{ c.text }};">{% if signoff %}{{ signoff }}<br>{% endif %}<strong>{{ signoff_name }}</strong></div>
+{% endblock %}
+{% block footer_extra %}
+      {% if unsubscribe_url and unsubscribe_label %}<div style="margin-top:14px;font-size:13px;line-height:18px;"><a href="{{ unsubscribe_url }}" target="_blank" style="color:{{ c.on_dark_soft }};text-decoration:underline;">{{ unsubscribe_label }}</a></div>{% endif %}
+{% endblock %}

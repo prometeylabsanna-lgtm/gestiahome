@@ -21,4 +21,5 @@ urlpatterns = [
     path("zayavka/", views.callback, name="callback"),
     path("zamovyty-odrazu/", views.buy_now, name="buy_now"),
     path("zvorotnyi-zvyazok/", views.contact, name="contact"),
+    path("rozsylka/vidpysatys/<str:token>/", views.email_unsubscribe, name="email_unsubscribe"),
 ]

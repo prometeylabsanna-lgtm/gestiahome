@@ -1,3 +1,4 @@
+import logging
 import secrets
 from decimal import Decimal
 
@@ -8,9 +9,11 @@ from django.utils.translation import get_language
 
 from src.catalog.models import Product
 from src.commerce.models import Inquiry, Order, OrderItem
+from src.commerce.brand_mail import register_subscriber, schedule_promo
 from src.commerce.notify import notify_inquiry, notify_order
 from src.commerce.stock_hold import apply_new_hold
 
+logger = logging.getLogger("src.commerce")
 NUMBER_ATTEMPTS = 5
 
 
@@ -192,6 +195,17 @@ def row_from_product(product: Product, qty: int, currency: str):
     }
 
 
+def _subscribe_waitlist(email: str) -> None:
+    """Адреса з форми «Святкові бокси» стає підписником і отримує промолист один раз."""
+    try:
+        with transaction.atomic():
+            subscriber, _created = register_subscriber(email, source="waitlist")
+            if subscriber is not None:
+                schedule_promo(subscriber.pk)
+    except Exception as exc:  # noqa: BLE001 — заявку це не ламає
+        logger.warning("Не вдалося додати підписника (%s)", type(exc).__name__)
+
+
 @transaction.atomic
 def create_inquiry(*, kind, name, phone, consent, message="", email="", sku=""):
     product = None
@@ -216,4 +230,6 @@ def create_inquiry(*, kind, name, phone, consent, message="", email="", sku=""):
     )
     inquiry_id = inquiry.pk
     transaction.on_commit(lambda iid=inquiry_id: notify_inquiry(iid))
+    if kind == Inquiry.Kind.WAITLIST and email:
+        _subscribe_waitlist(email)
     return inquiry

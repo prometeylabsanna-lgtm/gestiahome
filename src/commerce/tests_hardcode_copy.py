@@ -40,10 +40,20 @@ def _order(**extra):
 
 
 @override_settings(ORDER_NOTIFY_EMAIL="")
+def _brand_order_mail_off():
+    """Ці тести перевіряють простий лист зі сторінки «Дякуємо»: брендований вимикаємо."""
+    from src.content.models_emails import BrandEmails
+
+    texts = BrandEmails.load()
+    texts.enabled_order = False
+    texts.save()
+
+
 class HardcodeCopyTests(TestCase):
     @patch("src.commerce.notify.send_telegram_message", return_value=False)
     @patch("src.commerce.notify.send_mail")
     def test_customer_email_uses_thank_you_page(self, send_mail, _telegram):
+        _brand_order_mail_off()
         page = ThankYouPage.load()
         page.email_subject_uk = "Тема {number}"
         page.email_body_uk = "Тіло 100% {number} {extra}"
@@ -63,6 +73,7 @@ class HardcodeCopyTests(TestCase):
     @patch("src.commerce.notify.send_telegram_message", return_value=False)
     @patch("src.commerce.notify.send_mail")
     def test_customer_email_falls_back_when_fields_empty(self, send_mail, _telegram):
+        _brand_order_mail_off()
         page = ThankYouPage.load()
         for lang in ("uk", "en", "fr"):
             setattr(page, f"email_subject_{lang}", "")

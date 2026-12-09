@@ -58,7 +58,12 @@ def set_order_awaiting(modeladmin, request, queryset):
 
 @admin.action(description="Статус: Оплачено")
 def set_order_paid(modeladmin, request, queryset):
+    from src.commerce.brand_mail import schedule_order_confirmation
+
+    order_ids = list(queryset.values_list("pk", flat=True))
     _update(modeladmin, request, queryset, payment_status=Order.PayStatus.PAID)
+    for order_id in order_ids:
+        schedule_order_confirmation(order_id)
 
 
 @admin.action(description="Статус: Помилка оплати")

@@ -650,3 +650,31 @@ def contact(request):
         consent=True,
     )
     return render(request, "commerce/_thanks_lead.html", {"long": False})
+
+
+@csrf_exempt
+@never_cache
+def email_unsubscribe(request, token):
+    """Відписка за підписаним посиланням. GET показує підтвердження, POST (і one-click) відписує."""
+    from django.http import Http404
+
+    from src.commerce import brand_mail
+    from src.commerce.models import EmailSubscriber
+
+    subscriber_id = brand_mail.read_unsubscribe_token(token)
+    subscriber = EmailSubscriber.objects.filter(pk=subscriber_id).first() if subscriber_id else None
+    if subscriber is None:
+        raise Http404
+    if request.method not in ("GET", "HEAD", "POST"):
+        return HttpResponse(status=405)
+    done = subscriber.unsubscribed_at is not None
+    if request.method == "POST":
+        brand_mail.unsubscribe(subscriber.pk)
+        done = True
+    response = render(
+        request,
+        "commerce/unsubscribe.html",
+        {"texts": brand_mail.load_texts(), "done": done},
+    )
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response

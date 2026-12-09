@@ -314,6 +314,18 @@ NAV_TREE = [
                 "icon": "inbox",
                 "url_name": "admin:commerce_inquiry_changelist",
             },
+            {
+                "key": "email_subscribers",
+                "title": "Підписники",
+                "icon": "mail",
+                "url_name": "admin:commerce_emailsubscriber_changelist",
+            },
+            {
+                "key": "brand_emails",
+                "title": "Листи клієнтам",
+                "icon": "drafts",
+                "url_name": "admin:content_brandemails_changelist",
+            },
         ],
     },
     {

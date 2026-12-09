@@ -84,6 +84,29 @@ def customer_order_mail(order):
     return _with_number(subject, number), _with_number(body, number)
 
 
+def _customer_order_notice(order) -> None:
+    """Лист клієнту після оформлення. Картка: брендований лист іде після оплати, не тут."""
+    from src.commerce import brand_mail
+    from src.commerce.models import Order
+
+    texts = brand_mail.load_texts()
+    # Брендований лист написано українською; англійські й французькі замовлення лишаються на простому листі.
+    ukrainian = _mail_lang(order) == "uk"
+    if ukrainian and brand_mail._enabled(texts, "enabled_order"):
+        if order.payment_method == Order.Payment.CARD and order.payment_status != Order.PayStatus.PAID:
+            return
+        brand_mail._safe(brand_mail.send_order_confirmation, order.pk)
+        return
+    subject, message = customer_order_mail(order)
+    send_mail(
+        subject=subject,
+        message=message,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[order.email],
+        fail_silently=True,
+    )
+
+
 def notify_order(order_id: int):
     from src.commerce.models import Order
 
@@ -124,14 +147,7 @@ def notify_order(order_id: int):
             fail_silently=True,
         )
     if order.email:
-        subject, message = customer_order_mail(order)
-        send_mail(
-            subject=subject,
-            message=message,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[order.email],
-            fail_silently=True,
-        )
+        _customer_order_notice(order)
 
 
 def notify_inquiry(inquiry_id: int):
@@ -219,3 +235,7 @@ def schedule_payment_transition(previous: str, current: str, order_id: int) -> N
     if current not in (Order.PayStatus.PAID, Order.PayStatus.FAILED):
         return
     schedule_payment_notify(order_id)
+    if current == Order.PayStatus.PAID:
+        from src.commerce.brand_mail import schedule_order_confirmation
+
+        schedule_order_confirmation(order_id)

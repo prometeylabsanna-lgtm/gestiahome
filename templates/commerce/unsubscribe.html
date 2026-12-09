@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if done %}{{ texts.unsub_done_title }}{% else %}{{ texts.unsub_title }}{% endif %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/utility.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="util-page" data-qa="email-unsubscribe-page">
+    <div class="util-page__inner">
+      {% if done %}
+        {% if texts.unsub_done_title %}<h1>{{ texts.unsub_done_title }}</h1>{% endif %}
+        {% if texts.unsub_done_text %}<p class="util-page__text">{{ texts.unsub_done_text }}</p>{% endif %}
+      {% else %}
+        {% if texts.unsub_title %}<h1>{{ texts.unsub_title }}</h1>{% endif %}
+        {% if texts.unsub_text %}<p class="util-page__text">{{ texts.unsub_text }}</p>{% endif %}
+        <form method="post" class="util-page__actions">
+          {% csrf_token %}
+          <button type="submit" class="figma-btn figma-btn--ink">{{ texts.unsub_button }}</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

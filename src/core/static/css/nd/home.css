@@ -349,16 +349,18 @@
     aspect-ratio: 414 / 779;
   }
 
+  /* Опис і «Дізнатись детальніше» притиснуті донизу колонки: нижній край = низ великого фото. */
   .nd-col__text {
-    margin-top: clamp(24px, 4.9vw, 70px);
+    margin-top: auto;
+    padding-top: clamp(24px, 4.9vw, 70px);
     max-width: 340px;
     font-size: clamp(15px, 1.25vw, 18px);
     letter-spacing: var(--nd-ls-02);
   }
 
   .nd-col__foot {
-    margin-top: auto;
-    padding-top: 40px;
+    margin-top: 0;
+    padding-top: 28px;
   }
 
   .nd-col__cta {
